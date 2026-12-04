@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.21.1"
+version = "0.21.2"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,12 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.21.2</b>
+            <ul>
+              <li>Model switch: Claude changes the model, effort level or fast mode only when you
+                  ask for it, or when a model-selection guide in its context says to — it used to
+                  switch on its own judgement in every conversation</li>
+            </ul>
             <b>0.21.1</b>
             <ul>
               <li>Pinned commands can be dragged into a new order again — a drag used to end as
@@ -118,24 +124,6 @@ val changeNotesHtml = """
                   thinking on and Manual mode — it used to start on whatever was picked last in any
                   project, or on the permissions.defaultMode in your Claude Code settings</li>
               <li>Export conversation: the Save dialog opens in the project's folder</li>
-            </ul>
-            <b>0.20.0</b>
-            <ul>
-              <li>Model switch: each switch can also change the effort level and fast mode, and
-                  says why; Claude may switch on its own when a step needs a stronger or a lighter
-                  model</li>
-              <li>The effort level you pick is kept across new conversations, IDE restarts and
-                  resumed conversations, and the slider shows the level actually in use — it used
-                  to fall back to the default and always show High</li>
-              <li>"Default" now runs the model the menu shows — with Default picked, or no model
-                  ever picked, sessions used to run on another model than the one named</li>
-              <li>An opened long message stays at most 40% of the panel's height and scrolls
-                  inside itself — it used to cover the whole reply under it</li>
-              <li>A conversation whose Claude process was killed mid-reply reopens with "No reply:
-                  the CLI stopped before answering" — it used to show a reply Claude never wrote</li>
-              <li>In a folder Claude Code does not trust yet, the notice also says that the
-                  folder's .mcp.json servers still run</li>
-              <li>A file changed outside the IDE no longer shows as new in Claude's diff tab</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
