@@ -1,8 +1,8 @@
 {
-  "topic": "claude-brains",
+  "topic": "claude-brains/claude-brains",
   "topics": [
-    "model-picker",
-    "flow-git"
+    "amit/model-picker",
+    "amit/flow-git"
   ],
   "storage": "server"
 }
