@@ -57,12 +57,17 @@ class HandoffProtocolTest {
         assertTrue(p.contains("Write no handoff or state files"))
     }
 
-    @Test fun `a loaded model-selection guide outranks the built-in rule`() {
-        val i = p.indexOf("## Deciding, before every step")
-        assertTrue(i >= 0)
-        val next = p.indexOf("\n## ", i + 1)
-        val deciding = p.substring(i, if (next < 0) p.length else next)
-        assertTrue(deciding.replace("\n", " ").contains("If a model-selection guide is in your context (for example the cxtify topic model-picker), decide by it; the rule below is only the fallback."),
-            "the precedence line opens § Deciding")
+    /** Switching is explicit (2026-12-05): the protocol says how, never when. The user's request
+     *  or a model guide in context decides; with neither, Claude stays where it is. */
+    @Test fun `the protocol switches only on the user's request or a guide's, and holds no rule of its own`() {
+        val flat = p.replace("\n", " ")
+        assertTrue(flat.contains("Switch only when the user asks for it"), "the explicit-only line")
+        assertTrue(flat.contains("or when a model-selection guide in your context says to"))
+        assertTrue(flat.contains("Without either, stay on the current model, effort and speed"))
+        assertTrue(flat.contains("never switch on your own judgement"))
+        assertTrue(!p.contains("## Deciding"), "no built-in rule for when to switch")
+        assertTrue(!flat.contains("on your own judgement when"), "no own-judgement switching")
+        assertTrue(!p.contains("model-picker") && !p.contains("cxtify"), "names no topic: guides are independent of the plugin")
+        assertTrue(!Regex("""\*\*(Hard|Everyday|Short or routine) step\*\*""").containsMatchIn(p), "no model table")
     }
 }

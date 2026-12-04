@@ -365,8 +365,9 @@
      appends to the system prompt, resources/handoff/protocol.md):
          <<MODEL_SWITCH v="1" model="opus" effort="high" speed="fast" next="step-2" reason="…">>
      model, effort and speed are each optional (at least one); reason is shown on the line. Effort
-     and speed were added 2026-11-25, and Claude may now switch on its own judgement (the user's
-     model-picker list: no setting, no ceiling).
+     and speed were added 2026-11-25. Since 2026-12-05 Claude switches only when the user asks or
+     a model-selection guide in its context says to; the protocol holds no rule of its own (user:
+     the guide, e.g. model-picker, is independent of the plugin). The page acts on any marker.
      The panel hides that line, switches the model and sends the continue message (startHandoff,
      80-gauge.js). Only the last line counts: marker syntax quoted mid-message is ordinary text.
      Nothing is handed over: it is the same conversation, so the next model reads the plan and
