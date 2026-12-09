@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.21.2"
+version = "0.22.0"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,16 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.22.0</b>
+            <ul>
+              <li>Quote or ask about a reply: select text in one of Claude's replies and a small
+                  Quote / Ask bar appears under it — Quote adds the passage to your message as a
+                  quote, Ask opens the side question box with it</li>
+              <li>The / menu shows the short description Claude Code gives many built-in commands
+                  and skills; the full text is in the tooltip</li>
+              <li>The permission mode that accepts file edits is now called "Accept edits", as in
+                  Claude Code itself — it used to be "Edit automatically"</li>
+            </ul>
             <b>0.21.2</b>
             <ul>
               <li>Model switch: Claude changes the model, effort level or fast mode only when you
@@ -114,16 +124,6 @@ val changeNotesHtml = """
             <ul>
               <li>Pinned commands can be dragged into a new order again — a drag used to end as
                   soon as a tooltip changed, leaving the chip where it was</li>
-            </ul>
-            <b>0.21.0</b>
-            <ul>
-              <li>Settings per project: the model, effort level, fast mode, thinking, permission
-                  mode and the recent and pinned commands are saved for each project, so a change
-                  in one IDE window no longer carries into another project</li>
-              <li>A project with nothing saved starts on Default, medium effort, fast mode off,
-                  thinking on and Manual mode — it used to start on whatever was picked last in any
-                  project, or on the permissions.defaultMode in your Claude Code settings</li>
-              <li>Export conversation: the Save dialog opens in the project's folder</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
