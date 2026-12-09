@@ -69,6 +69,11 @@
   <button onclick="startRename(event)">rename</button>
   <button onclick="tgSide(event)">btw</button>
   <button onclick="tgBm(event)">bookmarks</button>
+  <!-- 6.10: select a passage of the flex-shrink reply and show the Quote / Ask pill under it (69-quote.js places it the same way) -->
+  <button onclick="(function(e){e.stopPropagation();var k=[].find.call(document.querySelectorAll('#log .blk'),function(b){return b.textContent.indexOf('flex-shrink')>=0;}),t=k.querySelector('p').firstChild,r=document.createRange();k.scrollIntoView({block:'center'});
+    r.setStart(t,4);r.setEnd(t,t.data.length);var s=getSelection();s.removeAllRanges();s.addRange(r);
+    var p=document.getElementById('selPill');p.classList.add('show');var q=r.getClientRects(),l=q[q.length-1];
+    p.style.left=Math.round(l.right-p.offsetWidth)+'px';p.style.top=Math.round(l.bottom+6)+'px';})(event)">quote</button>
   <button onclick="document.getElementById('convTitle').classList.toggle('unnamed')">unnamed</button>
   <!-- fast mode has three states: off, on, and cooling down (.on.cooldown — half-strength track) -->
   <button onclick="(function(b){var s=b.classList.contains('cooldown')?'off':b.classList.contains('on')?'cooldown':'on';
@@ -1181,6 +1186,9 @@ Run `composer test` to see the output.</span></div><span class="io-note">↳ pyt
   <div id="fade"></div>
   <div id="fade-top"></div>
   <button id="scrollBtn" title="Scroll to bottom"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg></button>
+
+  <!-- 6.10: Quote / Ask on text selected in a reply — positioned by 69-quote.js (fixed, viewport coords) -->
+  <div id="selPill" role="toolbar" aria-label="Selected text"><button type="button" data-act="quote" title="Quote in your message"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6H3"/><path d="M21 12H8"/><path d="M21 18H8"/><path d="M3 12v6"/></svg>Quote</button><span class="sep"></span><button type="button" data-act="ask" title="Ask a side question about this"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>Ask</button></div>
 
   <div id="composer">
     <!-- 15.7 workspace trust: shown while Claude Code has no trust record for this folder (its git

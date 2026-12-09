@@ -173,3 +173,16 @@
 .tgl[disabled] { opacity: .45; cursor: default; }
 /* fast mode cooling down: half-strength track — visibly "on but not delivering", reason on title */
 .tgl.cooldown { background: color-mix(in srgb, var(--accent) 45%, var(--user-bg)); }
+/* 6.10 (backlog #69): Quote / Ask over text selected in a reply. FIXED (viewport coords from the
+   selection's rects, like #mention); 69-quote.js places it below where the selection ends, or
+   above where it starts when the composer is in the way. Above .msg-user (6) and #scrollBtn (15),
+   below the popups (25) so an open menu still covers it. */
+#selPill { display: none; position: fixed; z-index: 20; align-items: center; gap: 2px; padding: 3px;
+  background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0,0,0,.5); font-size: var(--fs-sm); user-select: none; }
+#selPill.show { display: inline-flex; }
+#selPill button { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border: 0;
+  border-radius: calc(var(--radius) - 2px); background: none; color: var(--fg); font: inherit; cursor: pointer; }
+#selPill button:hover { background: var(--hover); }
+#selPill button svg { width: 14px; height: 14px; display: block; color: var(--muted); }
+#selPill .sep { width: 1px; height: 14px; background: var(--border); margin: 0 1px; }

@@ -1,0 +1,90 @@
+{
+ "item": "checklist 6.10 (backlog #69)",
+ "branch": "Quote / Ask on text selected in a reply — the pill shows only on reply text, Quote appends > lines to the composer, Ask opens the side question box with the passage",
+ "provenance": "No wire shape: the feature is page-only. Behaviour from VS Code 2.1.340's webview (Quote → composer quote, Side question → side input value = existing.trimEnd() + blank line + text + newline) and the user's pick of candidate A, 2026-12-09. Selections are made with the DOM Selection API and a synthetic mouseup, which is what the page listens for; a real drag is a hand test. Negative control RUN 2026-12-09 against HEAD 6e2cab8's page (no #selPill; every expression null-safe): the 4 DISCRIMINATING rows fail, the 5 GUARDs pass. Step 4 added in review the same day: the plan card's body is also a .blk in the log, and the pill showed there on top of the card's own Comment pill (caught reading 85-cards.js, before any run).",
+ "steps": [
+  {
+   "note": "a selection inside reply text shows the pill",
+   "setup": "window.onClaudeEvent(JSON.stringify({type:'__clear'})); clearComposer(); if (typeof sideReset==='function') sideReset(); addUserMessage('Explain the encoding, please.', [], Date.now()); mdBlock(el('blk',''), 'Alpha beta gamma delta.\\n\\nSecond paragraph here.'); window.__sel=null;",
+   "frames": [],
+   "expect": [
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .turn-body .blk'); __sel(k,'beta','gamma'); await __wait(); return __pill();})()",
+     "equals": true,
+     "why": "DISCRIMINATING: text selected in a reply shows Quote / Ask"
+    },
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var u=document.querySelector('#log .msg-user'); __sel(u,'Explain','encoding'); await __wait(); return __pill();})()",
+     "equals": false,
+     "why": "GUARD: a selection in the user's own prompt shows nothing"
+    },
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .turn-body .blk'); __sel(k,'beta','gamma'); await __wait(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return __pill();})()",
+     "equals": false,
+     "why": "GUARD: Escape hides it"
+    },
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .turn-body .blk'); __sel(k,'beta','gamma'); await __wait(); getSelection().removeAllRanges(); await __wait(); return __pill();})()",
+     "equals": false,
+     "why": "GUARD: clearing the selection hides it"
+    }
+   ]
+  },
+  {
+   "note": "Quote appends the passage as > lines after the draft",
+   "setup": "",
+   "frames": [],
+   "expect": [
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}input.value='my draft  '; var k=document.querySelector('#log .turn-body .blk'); __sel(k,'gamma','Second'); await __wait(); var b=document.querySelector('#selPill [data-act=quote]'); if(!b) return null; b.click(); await __wait(); return input.value;})()",
+     "equals": "my draft\n\n> gamma delta.\n>\n> Second\n\n",
+     "why": "DISCRIMINATING: blank line, quote lines (a blank line becomes a bare >), blank line"
+    },
+    {
+     "js": "(function(){return document.activeElement===input && input.selectionStart===input.value.length;})()",
+     "equals": true,
+     "why": "DISCRIMINATING: the composer has focus with the caret at the end"
+    },
+    {
+     "js": "(function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}return __pill();})()",
+     "equals": false,
+     "why": "GUARD: the pill is gone after use"
+    }
+   ]
+  },
+  {
+   "note": "Ask opens the side question box with the passage",
+   "setup": "clearComposer(); sideReset(); sideInput.value='';",
+   "frames": [],
+   "expect": [
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .turn-body .blk'); __sel(k,'beta','gamma'); await __wait(); var b=document.querySelector('#selPill [data-act=ask]'); if(!b) return null; b.click(); await __wait(); return JSON.stringify([sidePanel.classList.contains('show'), sideInput.value, document.activeElement===sideInput, input.value]);})()",
+     "equals": "[true,\"beta gamma\\n\",true,\"\"]",
+     "why": "DISCRIMINATING: the side box opens holding the passage, focused; the composer is untouched"
+    },
+    {
+     "js": "(function(){var n=sideList.querySelectorAll('.side-q').length; sideReset(); return n;})()",
+     "equals": 0,
+     "why": "GUARD: nothing was asked — the user writes the question"
+    }
+   ]
+  },
+  {
+   "note": "not on a plan card's body; a keyboard selection shows it too",
+   "setup": "clearComposer(); sideReset(); var __c=document.createElement('div'); __c.className='card plan'; __c.innerHTML='<div class=\"blk\"><p>Step one: rename the folder.</p></div>'; curTurn.appendChild(__c);",
+   "frames": [],
+   "expect": [
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .card.plan .blk'); __sel(k,'rename','folder'); await __wait(); return __pill();})()",
+     "equals": false,
+     "why": "GUARD: a plan card's body keeps its own Comment pill (5.6), not this one"
+    },
+    {
+     "js": "(async function(){function __sel(root, from, to){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,r=document.createRange(),s=null;while((n=w.nextNode())){if(!s){var i=n.data.indexOf(from);if(i>=0){r.setStart(n,i);s=n;}}if(s){var j=n.data.indexOf(to,n===s?r.startOffset:0);if(j>=0){r.setEnd(n,j+to.length);var g=getSelection();g.removeAllRanges();g.addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,button:0}));return true;}}}return false;}function __wait(ms){return new Promise(function(r){setTimeout(r,ms||60);});}function __pill(){var p=document.getElementById('selPill');return !!(p&&p.classList.contains('show'));}var k=document.querySelector('#log .turn-body > .blk'); var w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT),n=w.nextNode(),r=document.createRange(); r.setStart(n,0); r.setEnd(n,5); var g=getSelection(); g.removeAllRanges(); g.addRange(r); document.dispatchEvent(new KeyboardEvent('keyup',{key:'Shift',bubbles:true})); await __wait(); var on=__pill(); g.removeAllRanges(); await __wait(); return on;})()",
+     "equals": true,
+     "why": "DISCRIMINATING: a selection made with Shift+arrows (no mouseup) shows the pill on the Shift key's release"
+    }
+   ]
+  }
+ ]
+}
