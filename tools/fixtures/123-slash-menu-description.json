@@ -1,0 +1,53 @@
+{
+ "item": "checklist 7.14 (backlog #74)",
+ "branch": "slash menu — a command's short menuDescription is drawn, the long description is the tooltip and still matches the filter",
+ "provenance": "Entry shape {name, description, menuDescription?} and both values for /code-review and /simplify are from the initialize roster captured off CLI 2.1.340 (_local/audit-2026-12-09/init-340.json; cxtify modules/testing/reference.md § Re-audit 2026-12-09). /compact carries no menuDescription there. Negative control RUN 2026-12-09 against HEAD 6e2cab8's page: the 3 DISCRIMINATING rows fail, the 3 GUARDs pass.",
+ "steps": [
+  {
+   "note": "a roster where two commands carry a short menu description",
+   "setup": "window.onClaudeEvent(JSON.stringify({type:'__clear'})); clearComposer();",
+   "frames": [
+    {
+     "type": "__commands",
+     "items": [
+      {"name": "code-review", "description": "Review the current diff, or a PR number/branch/path target, for correctness bugs (plus broken CLAUDE.md rules and cleanups where the model's recipe covers them; see /simplify)", "menuDescription": "Review the current diff or a PR for bugs", "argumentHint": "[target]"},
+      {"name": "simplify", "description": "Review the changed code for reuse, simplification, efficiency, and altitude cleanups, then apply the fixes.", "menuDescription": "Clean up the changed code without changing behavior"},
+      {"name": "compact", "description": "Free up context by summarizing the conversation so far"}
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "js": "renderSlash('code-review'); (document.querySelector('#slashList .popup-item[data-cmd=\"/code-review\"] .pi-desc') || {}).textContent || null",
+     "equals": "Review the current diff or a PR for bugs",
+     "why": "DISCRIMINATING: the row shows the short menu description"
+    },
+    {
+     "js": "renderSlash('code-review'); (document.querySelector('#slashList .popup-item[data-cmd=\"/code-review\"] .pi-desc') || {}).title || null",
+     "contains": "correctness bugs (plus broken",
+     "why": "DISCRIMINATING: the full description is kept as the tooltip"
+    },
+    {
+     "js": "renderSlash('compact'); (document.querySelector('#slashList .popup-item[data-cmd=\"/compact\"] .pi-desc') || {}).textContent || null",
+     "equals": "Free up context by summarizing the conversation so far",
+     "why": "GUARD: a command without menuDescription shows its description as before"
+    },
+    {
+     "js": "renderSlash('compact'); (document.querySelector('#slashList .popup-item[data-cmd=\"/compact\"] .pi-desc') || {}).title || ''",
+     "equals": "",
+     "why": "GUARD: and gets no tooltip"
+    },
+    {
+     "js": "renderSlash('altitude'); Array.from(document.querySelectorAll('#slashList .popup-item')).map(function(r){return r.dataset.cmd}).join(',')",
+     "equals": "/simplify",
+     "why": "GUARD: a word only in the long description still finds the row"
+    },
+    {
+     "js": "renderSlash('without changing'); Array.from(document.querySelectorAll('#slashList .popup-item')).map(function(r){return r.dataset.cmd}).join(',')",
+     "equals": "/simplify",
+     "why": "DISCRIMINATING: a word only in the short menu description finds the row"
+    }
+   ]
+  }
+ ]
+}

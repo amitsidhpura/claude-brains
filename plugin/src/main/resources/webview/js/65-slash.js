@@ -127,7 +127,9 @@
     const hits = cmdRoster().map(function (c) {
       const names = [(c.name || '').toLowerCase()].concat(
         Array.isArray(c.aliases) ? c.aliases.map(function (a) { return String(a).toLowerCase(); }) : []);
-      const desc = (c.description || '').toLowerCase();
+      // 7.14: the filter reads the full description AND the short menu one, so a word only the
+      // menu shows still finds the row
+      const desc = ((c.description || '') + '\n' + (c.menuDescription || '')).toLowerCase();
       let score = -1;
       names.forEach(function (name) {
         let sc = -1;
@@ -159,10 +161,18 @@
         (cmdTakesArg(c) ? ' data-takesarg="1"' : '') + '>' +
         '<div class="pi-body"><div class="pi-title">/' + esc(c.name) + aliases +
         (src ? '<span class="pi-src">' + esc(src) + '</span>' : '') + '</div>' +
-        (c.description ? '<div class="pi-desc">' + esc(c.description) + '</div>' : '') + '</div>' +
+        slashDesc(c) + '</div>' +
         '<button class="pi-pin" type="button" title="' + (pinned ? 'Unpin' : 'Pin above the message box') + '">' + SVG_PIN + '</button></div>';
     }).join('');
     return hits.length;
+  }
+  // 7.14: the CLI (2.1.340) gives some commands a short `menuDescription` for menus, next to the
+  // long `description` written for the model ("Use this skill whenever…"). The menu shows the short
+  // one and keeps the long one as the tooltip; a command without it shows its description as before.
+  function slashDesc(c) {
+    const full = String(c.description || ''), short = String(c.menuDescription || '').trim();
+    if (!short) return full ? '<div class="pi-desc">' + esc(full) + '</div>' : '';
+    return '<div class="pi-desc"' + (full && full !== short ? ' title="' + escA(full) + '"' : '') + '>' + esc(short) + '</div>';
   }
   slashList.addEventListener('click', function (e) {
     const item = e.target.closest('.popup-item'); if (!item || !item.dataset.cmd) return;
