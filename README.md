@@ -48,7 +48,7 @@ a JCEF webview, so the IDE gets the full agent loop rather than a terminal in a 
 - **Streaming chat** with markdown, syntax highlighting, and live thinking blocks
 - **Permission cards** with real diffs — approve or reject each edit before it lands
 - **Plan mode**, `AskUserQuestion` cards, and a permission-mode switcher
-  (Manual / Edit automatically / Plan / Auto; a project starts on Manual until you pick one)
+  (Manual / Accept edits / Plan / Auto; a project starts on Manual until you pick one)
 - **Model picker** with custom models, plus an effort slider — the model, effort, mode and
   pinned commands are saved for each project
 - **Sessions** — history, resume, replay of any past conversation from `~/.claude/projects`
