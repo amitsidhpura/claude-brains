@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.22.0"
+version = "0.22.1"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,15 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.22.1</b>
+            <ul>
+              <li>Auto-scroll: a small scroll up now holds while a reply is streaming, and the
+                  scroll-to-bottom button glides down instead of jumping</li>
+              <li>The @ menu highlights one file only, and Enter inserts that one — with the mouse
+                  over the list, Enter could insert another file</li>
+              <li>A dropped file over 25 MB now gives a notice — it used to be skipped silently</li>
+              <li>The fast mode tooltip no longer says "Opus only"</li>
+            </ul>
             <b>0.22.0</b>
             <ul>
               <li>Quote or ask about a reply: select text in one of Claude's replies and a small
@@ -119,11 +128,6 @@ val changeNotesHtml = """
               <li>Model switch: Claude changes the model, effort level or fast mode only when you
                   ask for it, or when a model-selection guide in its context says to — it used to
                   switch on its own judgement in every conversation</li>
-            </ul>
-            <b>0.21.1</b>
-            <ul>
-              <li>Pinned commands can be dragged into a new order again — a drag used to end as
-                  soon as a tooltip changed, leaving the chip where it was</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
