@@ -185,11 +185,14 @@ class ChatPanel(private val project: Project, parent: Disposable) {
                 e.dropComplete(files.isNotEmpty())
                 if (files.isEmpty()) return
                 ApplicationManager.getApplication().executeOnPooledThread {
+                    val skipped = mutableListOf<Pair<String, Long>>()
                     val payload = buildJsonArray {
                         files.forEach { f ->
                             if (!f.isFile) return@forEach
-                            if (f.length() > MAX_DROP_BYTES) {
-                                log.warn("drop: ${f.name} skipped (${f.length()} bytes > $MAX_DROP_BYTES)")
+                            val bytes = f.length()
+                            if (DropLimit.tooLarge(bytes)) {
+                                log.warn("drop: ${f.name} skipped ($bytes bytes > ${DropLimit.MAX_BYTES})")
+                                skipped += f.name to bytes
                                 return@forEach
                             }
                             add(buildJsonObject {
@@ -202,6 +205,7 @@ class ChatPanel(private val project: Project, parent: Disposable) {
                             })
                         }
                     }
+                    if (skipped.isNotEmpty()) warn(DropLimit.TITLE, DropLimit.message(skipped))
                     if (payload.isEmpty()) return@executeOnPooledThread
                     val jsArg = JsonPrimitive(payload.toString()).toString()
                     ApplicationManager.getApplication().invokeLater {
@@ -567,12 +571,14 @@ class ChatPanel(private val project: Project, parent: Disposable) {
     }
 
     /** Same balloon group DiffReview uses, so a failed open is reported the one way the plugin reports. */
-    private fun notifyMissing(path: String) {
+    private fun notifyMissing(path: String) = warn("File not found", path)
+
+    private fun warn(title: String, content: String) {
         com.intellij.notification.NotificationGroupManager.getInstance()
             .getNotificationGroup("Claude Brains")
             .createNotification(
-                "File not found",
-                path,
+                title,
+                content,
                 com.intellij.notification.NotificationType.WARNING,
             )
             .notify(project)
@@ -1200,10 +1206,6 @@ class ChatPanel(private val project: Project, parent: Disposable) {
         /** Mirrors `--bg: #1a1a1a` in webview/css/00-tokens.css — keep the two in step. */
         private const val PAGE_BG = "#1a1a1a"
         private const val INITIAL_BLOCKS = 250
-        /** Per-file cap for drag-dropped attachments: protects the JVM + JS bridge from an
-         *  accidental ISO drop; generous vs the API's own image limits, same spirit as the
-         *  paste path (which the browser caps naturally at clipboard size). */
-        private const val MAX_DROP_BYTES = 25L * 1024 * 1024
         private const val MORE_BLOCKS = 500
         /** A roster name as the page sends it (7.12): built-ins, custom files, `mcp__server__prompt`. */
         private val CMD_NAME = Regex("[A-Za-z0-9:._-]{1,120}")
