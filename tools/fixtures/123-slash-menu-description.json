@@ -1,7 +1,7 @@
 {
  "item": "checklist 7.14 (backlog #74)",
  "branch": "slash menu — a command's short menuDescription is drawn, the long description is the tooltip and still matches the filter",
- "provenance": "Entry shape {name, description, menuDescription?} and both values for /code-review and /simplify are from the initialize roster captured off CLI 2.1.340 (_local/audit-2026-12-09/init-340.json; cxtify modules/testing/reference.md § Re-audit 2026-12-09). /compact carries no menuDescription there. Negative control RUN 2026-12-09 against HEAD 6e2cab8's page: the 3 DISCRIMINATING rows fail, the 3 GUARDs pass.",
+ "provenance": "Entry shape {name, description, menuDescription?} and both values for /code-review and /simplify are from the initialize roster captured off CLI 2.1.340 (_local/audit-2026-12-09/init-340.json; cxtify testing/docs/audit-record.md § Re-audit, 2.1.330 to 2.1.340). /compact carries no menuDescription there. Negative control RUN 2026-12-09 against HEAD 6e2cab8's page: the 3 DISCRIMINATING rows fail, the 3 GUARDs pass.",
  "steps": [
   {
    "note": "a roster where two commands carry a short menu description",

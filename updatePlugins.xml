@@ -4,7 +4,7 @@
      version.
      Users add this URL under Settings > Plugins > gear > Manage Plugin Repositories:
        https://raw.githubusercontent.com/amitsidhpura/claude-brains/main/updatePlugins.xml
-     Release process: cxtify runbook.md § Release -->
+     Release process: cxtify runbook.md P2 -->
 <plugins>
     <plugin id="io.github.amitsidhpura.claude-brains"
             version="0.22.0"

@@ -264,8 +264,8 @@ object SessionStore {
      * turn. Blocks are now dropped from the FRONT — what is on screen is the tail, so the tail is
      * what must survive. See the eviction in [readTranscript].
      *
-     * 20,000 blocks is ~21 MB once serialized (extrapolated from the 4.29 MB measured at 4,000 in
-     * cxtify panel/reference.md § Limits), which is affordable because the per-block cost is bounded: `RenderLimits`
+     * 20,000 blocks is ~21 MB once serialized (extrapolated from the 4.29 MB measured at 4,000;
+     * cxtify panel/docs/rendering-limits.md § Volume), which is affordable because the per-block cost is bounded: `RenderLimits`
      * caps IN/OUT/description, and [IMAGE_BUDGET] is applied to whatever survives the window.
      */
     const val MAX_BLOCKS = 20_000
