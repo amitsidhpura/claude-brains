@@ -11,15 +11,18 @@ commands, @-file mentions, image paste, session history/resume, and more.
 
 ## Requirements
 
-- The [`claude` CLI](https://docs.anthropic.com/en/docs/claude-code) installed and **already
-  logged in via a terminal** (the plugin has no login flow yet).
-- The CLI is resolved from `-Dclaude.executable=<path>` → `PATH` → the installed VS Code
-  extension's binary.
+- The [`claude` CLI](https://docs.anthropic.com/en/docs/claude-code), version 2.1.200 or newer,
+  installed and **already logged in via a terminal** (the plugin has no login flow, by design).
+- The CLI is resolved from `-Dclaude.executable=<path>` → your shell's `PATH` → the installed
+  VS Code extension's binary.
 - IDE build 2024.2+ (`since-build 242`).
 
 ## Install
 
-From the custom plugin repository (gets auto-updates):
+From the JetBrains Marketplace: Settings → Plugins → **Marketplace** → search for
+**Claude Brains** → Install.
+
+Or from the custom plugin repository, where releases land first (gets auto-updates too):
 
 1. Settings → Plugins → ⚙ → **Manage Plugin Repositories**
 2. Add `https://raw.githubusercontent.com/amitsidhpura/claude-brains/main/updatePlugins.xml`
@@ -32,21 +35,21 @@ Or install a downloaded zip directly: Settings → Plugins → ⚙ → **Install
 ```
 ./gradlew buildPlugin        # installable zip in build/distributions/
 ./gradlew runIde             # sandbox IDE with the plugin loaded
-./gradlew test               # plain JUnit 5 over SessionStore
+./gradlew test               # plain JUnit 5 unit tests
 ./gradlew compileKotlin      # fast type-check
 ```
 
-Build JVM must be **Java 21** (Gradle 8.10.2 refuses JDK >23). See the repo root `CLAUDE.md`
-for the full build notes, architecture detail, and protocol facts.
+Build JVM must be **Java 21** (Gradle 8.10.2 refuses JDK >23). The full build notes, architecture
+detail and protocol facts are in the project memory: see § Docs of the [root README](../README.md).
 
 ## Architecture
 
 ```
 Claude Brains (this plugin)
 ├─ bridge/    IDE-MCP server: free port, ~/.claude/ide/<port>.lock, WS + auth header,
-│             IDE tools (openFile / openDiff / getDiagnostics / selection / …)
+│             IDE tools (openFile / openDiff / getDiagnostics / …)
 ├─ cli/       spawns `claude --input-format stream-json --output-format stream-json
 │             --permission-prompt-tool stdio`, routes control protocol vs conversation
-├─ ui/        JCEF webview (webview/chat.html + chat.css), JS↔Kotlin bridge
+├─ ui/        JCEF webview (webview/chat.html + css/ + js/), JS↔Kotlin bridge
 └─ session/   reads ~/.claude/projects/<enc-cwd>/*.jsonl, resume + transcript replay
 ```

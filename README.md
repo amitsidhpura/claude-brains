@@ -52,13 +52,13 @@ a JCEF webview, so the IDE gets the full agent loop rather than a terminal in a 
 - **Model picker** with custom models, plus an effort slider — the model, effort, mode and
   pinned commands are saved for each project
 - **Sessions** — history, resume, replay of any past conversation from `~/.claude/projects`
-- **Editor integration** — clickable file references, `@`-file mentions, diagnostics, selection,
-  and diff tabs via the IDE-MCP bridge
+- **Editor integration** — clickable file references, `@`-file mentions, your editor selection sent
+  with the prompt, and diagnostics and diff tabs via the IDE-MCP bridge
 - **Slash commands**, image paste/drop, stop and retry, a context gauge, and per-request
   completion summaries
 
-The tool-window header shows the conversation title, with buttons to reload the current thread,
-open past conversations, and start a new one.
+The tool-window header shows the conversation title, with buttons to export the conversation,
+reload it, open its bookmarks, open past conversations, and start a new one.
 
 ## Requirements
 
@@ -91,14 +91,14 @@ and use **Settings → Plugins → ⚙ → Install Plugin from Disk**.
 
 ## Build from source
 
-Requires **Java 21** (Gradle 8.10.2 refuses anything newer — don't use the JBR from a recent
+Requires **Java 21** (Gradle 8.10.2 refuses anything above JDK 23 — don't use the JBR from a recent
 PhpStorm, which ships JDK 25).
 
 ```bash
 cd plugin
 ./gradlew runIde          # sandbox IDE with the plugin loaded
 ./gradlew buildPlugin     # installable zip in build/distributions/
-./gradlew test            # JUnit 5 over the transcript parser
+./gradlew test            # JUnit 5 unit tests
 ./gradlew compileKotlin   # fast type-check
 ```
 
@@ -110,7 +110,7 @@ runs on the downloaded IDE's bundled JBR (which has JCEF), not on your build JVM
 ```
 ┌─ IDE ──────────────────────────────────────────────┐
 │  ChatPanel (JCEF webview)  ←──→  ClaudeSessionService
-│         │  chat.html/.css               │          │
+│         │  chat.html, css/, js/         │          │
 │         │                               ▼          │
 │         │                        ClaudeCli ──spawn──→ claude --input-format stream-json
 │         │                               ▲              --permission-prompt-tool stdio
@@ -118,7 +118,7 @@ runs on the downloaded IDE's bundled JBR (which has JCEF), not on your build JVM
 │  SessionStore ← ~/.claude/projects/*.jsonl          │            │ CLAUDE_CODE_SSE_PORT
 │                                                     │            ▼
 │  IdeMcpServer (WebSocket, 127.0.0.1) ←──────────────────── MCP over ws
-│    openFile · openDiff · getDiagnostics · selection │
+│    openFile · openDiff · getDiagnostics             │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -133,16 +133,18 @@ as you scroll.
 | Path | What |
 |---|---|
 | `plugin/` | Kotlin source and Gradle build — IntelliJ Platform Gradle Plugin 2.x, JCEF webview UI |
-| `design/` | the icon source and `mockup.html`, a static fixture mirroring the shipped renderer |
+| `design/` | the icon source, the Marketplace screenshots and `mockup.html`, a static fixture mirroring the shipped renderer |
+| `tools/` | the live test harness with its fixtures, the CLI probe and the screenshot generator |
 
 ## Docs
 
 - Project memory (architecture and philosophy, decisions with their rationale, hard-won traps, and
   since 2026-11-22 the protocol reference, feature register, size limits and release process that
   used to live in `docs/`) is a
-  [cxtify](https://cxtify.com) topic, `claude-brains`, pulled into the git-ignored `.cxtify/` folder
-  with `cxtify link claude-brains && cxtify pull`. It replaced the committed `.claude/context/` on
-  2026-10-31 and the root `CLAUDE.md` before that.
+  [cxtify](https://cxtify.com) topic, `claude-brains/claude-brains`, pulled into the git-ignored
+  `.cxtify/` folder with `cxtify link claude-brains/claude-brains && cxtify pull` (full name
+  only). It replaced the committed `.claude/context/` on 2026-10-31 and the root `CLAUDE.md` before
+  that.
 
 ## Status
 
