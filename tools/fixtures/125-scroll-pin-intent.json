@@ -1,0 +1,152 @@
+{
+  "item": "1.14",
+  "branch": "the pin follows what the user does: a small upward scroll holds, the button's glide plays while text streams",
+  "provenance": "User hand test 2026-12-22 in the Linux sandbox, with the scroll position recorded: about ten upward wheel events had no effect while text came in, and the button went from 361px above the bottom to the bottom in under 50 ms. Frames: the stream_event text deltas every reply sends. The wheel events here are synthetic, so they do not scroll by themselves: the step moves the log itself, as the browser would. Rows marked DISCRIMINATING fail on the page before the fix (control: the webview of f08709d); GUARD rows hold on both.",
+  "steps": [
+    {
+      "note": "a long streaming reply",
+      "setup": "window.__p125 = {\n  log: document.getElementById('log'),\n  gap: function () { const l = this.log; return Math.round(l.scrollHeight - l.scrollTop - l.clientHeight); },\n  wait: function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); },\n  text: function (t) { window.onClaudeEvent(JSON.stringify({ type: 'stream_event', parent_tool_use_id: null, event: { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: t } } })); },\n  wheel: function (el, dy) { el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true })); },\n  bottom: async function () { scrollToBottom(); await this.wait(600); scrollToBottom(); await this.wait(60); }\n}; 1",
+      "frames": [
+        {
+          "type": "stream_event",
+          "parent_tool_use_id": null,
+          "event": {
+            "type": "message_start",
+            "message": {
+              "id": "m125",
+              "role": "assistant",
+              "content": []
+            }
+          }
+        },
+        {
+          "type": "stream_event",
+          "parent_tool_use_id": null,
+          "event": {
+            "type": "content_block_start",
+            "index": 0,
+            "content_block": {
+              "type": "text",
+              "text": ""
+            }
+          }
+        },
+        {
+          "type": "stream_event",
+          "parent_tool_use_id": null,
+          "event": {
+            "type": "content_block_delta",
+            "index": 0,
+            "delta": {
+              "type": "text_delta",
+              "text": "Paragraph 1 of a long reply.\n\nParagraph 2 of a long reply.\n\nParagraph 3 of a long reply.\n\nParagraph 4 of a long reply.\n\nParagraph 5 of a long reply.\n\nParagraph 6 of a long reply.\n\nParagraph 7 of a long reply.\n\nParagraph 8 of a long reply.\n\nParagraph 9 of a long reply.\n\nParagraph 10 of a long reply.\n\nParagraph 11 of a long reply.\n\nParagraph 12 of a long reply.\n\nParagraph 13 of a long reply.\n\nParagraph 14 of a long reply.\n\nParagraph 15 of a long reply.\n\nParagraph 16 of a long reply.\n\nParagraph 17 of a long reply.\n\nParagraph 18 of a long reply.\n\nParagraph 19 of a long reply.\n\nParagraph 20 of a long reply.\n\nParagraph 21 of a long reply.\n\nParagraph 22 of a long reply.\n\nParagraph 23 of a long reply.\n\nParagraph 24 of a long reply.\n\nParagraph 25 of a long reply.\n\nParagraph 26 of a long reply.\n\nParagraph 27 of a long reply.\n\nParagraph 28 of a long reply.\n\nParagraph 29 of a long reply.\n\nParagraph 30 of a long reply.\n\nParagraph 31 of a long reply.\n\nParagraph 32 of a long reply.\n\nParagraph 33 of a long reply.\n\nParagraph 34 of a long reply.\n\nParagraph 35 of a long reply.\n\nParagraph 36 of a long reply.\n\nParagraph 37 of a long reply.\n\nParagraph 38 of a long reply.\n\nParagraph 39 of a long reply.\n\nParagraph 40 of a long reply.\n\nParagraph 41 of a long reply.\n\nParagraph 42 of a long reply.\n\nParagraph 43 of a long reply.\n\nParagraph 44 of a long reply.\n\nParagraph 45 of a long reply.\n\nParagraph 46 of a long reply.\n\nParagraph 47 of a long reply.\n\nParagraph 48 of a long reply.\n\nParagraph 49 of a long reply.\n\nParagraph 50 of a long reply.\n\nParagraph 51 of a long reply.\n\nParagraph 52 of a long reply.\n\nParagraph 53 of a long reply.\n\nParagraph 54 of a long reply.\n\nParagraph 55 of a long reply.\n\nParagraph 56 of a long reply.\n\nParagraph 57 of a long reply.\n\nParagraph 58 of a long reply.\n\nParagraph 59 of a long reply.\n\nParagraph 60 of a long reply.\n\nParagraph 61 of a long reply.\n\nParagraph 62 of a long reply.\n\nParagraph 63 of a long reply.\n\nParagraph 64 of a long reply.\n\nParagraph 65 of a long reply.\n\nParagraph 66 of a long reply.\n\nParagraph 67 of a long reply.\n\nParagraph 68 of a long reply.\n\nParagraph 69 of a long reply.\n\nParagraph 70 of a long reply.\n\nParagraph 71 of a long reply.\n\nParagraph 72 of a long reply.\n\nParagraph 73 of a long reply.\n\nParagraph 74 of a long reply.\n\nParagraph 75 of a long reply.\n\nParagraph 76 of a long reply.\n\nParagraph 77 of a long reply.\n\nParagraph 78 of a long reply.\n\nParagraph 79 of a long reply.\n\nParagraph 80 of a long reply."
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "why": "GUARD: untouched, the log follows new text to the bottom",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "note": "a small wheel scroll up",
+      "expect": [
+        {
+          "why": "DISCRIMINATING: 30px up by the wheel is still 30px from where it was after the next text",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); p.wheel(l, -30); l.scrollTop -= 30; await p.wait(60); const at = l.scrollTop; p.text('\\n\\nOne more paragraph.'); await p.wait(150); return l.scrollTop === at && p.gap() > 30; })()",
+          "equals": true
+        },
+        {
+          "why": "DISCRIMINATING: text landing between the wheel and its scroll does not eat the scroll",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); p.wheel(l, -30); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap() > 0; })()",
+          "equals": true
+        },
+        {
+          "why": "GUARD: scrolling back down to the bottom follows again",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); p.wheel(l, -30); l.scrollTop -= 30; await p.wait(60); p.wheel(l, 30); l.scrollTop = l.scrollHeight; await p.wait(60); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        },
+        {
+          "why": "GUARD: a wheel down at the bottom does not stop the following",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); p.wheel(l, 30); await p.wait(60); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "note": "keys on the log",
+      "expect": [
+        {
+          "why": "DISCRIMINATING: ArrowUp with the focus outside a text field holds a small scroll",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); l.scrollTop -= 30; await p.wait(60); const at = l.scrollTop; p.text('\\n\\nOne more paragraph.'); await p.wait(150); return l.scrollTop === at; })()",
+          "equals": true
+        },
+        {
+          "why": "GUARD: ArrowUp in the message box is about the text and leaves the following alone",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); const i = document.getElementById('input'); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); await p.wait(60); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "note": "a box that scrolls inside the log",
+      "expect": [
+        {
+          "why": "GUARD: a wheel up that such a box takes for itself does not stop the following",
+          "js": "(async function () { const p = window.__p125, l = p.log; const b = document.createElement('div'); b.style.cssText = 'height:40px;overflow-y:auto'; b.innerHTML = '<div style=\"height:400px\"></div>'; l.querySelector('.blk').appendChild(b); b.scrollTop = 100; await p.bottom(); p.wheel(b.firstChild, -30); await p.wait(60); const kept = pinned; b.remove(); return kept; })()",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "note": "content that shrinks",
+      "expect": [
+        {
+          "why": "GUARD: the log pulled up by shorter content is not the user scrolling",
+          "js": "(async function () { const p = window.__p125, l = p.log; const b = document.createElement('div'); b.style.height = '200px'; l.querySelector('.blk').parentNode.appendChild(b); await p.bottom(); b.remove(); await p.wait(60); p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "note": "the button's glide while text streams",
+      "expect": [
+        {
+          "why": "DISCRIMINATING: the way down is drawn in steps, with text landing every 30 ms (distinct distances seen)",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); l.scrollTop -= 600; await p.wait(200); const seen = []; document.getElementById('scrollBtn').click(); const tx = setInterval(function () { p.text(' more'); }, 30); const sm = setInterval(function () { seen.push(p.gap()); }, 8); await p.wait(600); clearInterval(tx); clearInterval(sm); p.seen = seen; return new Set(seen.filter(function (g) { return g > 0 && g < 600; })).size; })()",
+          "atLeast": 5
+        },
+        {
+          "why": "DISCRIMINATING: it never touches the bottom early and springs back",
+          "js": "(function () { const s = window.__p125.seen, z = s.findIndex(function (g) { return g <= 1; }); return s.slice(0, z).length >= 20 && s.slice(z).every(function (g) { return g < 40; }); })()",
+          "equals": true
+        },
+        {
+          "why": "GUARD: it ends at the bottom and follows",
+          "js": "(async function () { const p = window.__p125, l = p.log; p.text('\\n\\nOne more paragraph.'); await p.wait(150); return p.gap(); })()",
+          "equals": 0
+        },
+        {
+          "why": "DISCRIMINATING: a wheel up during the glide stops it",
+          "js": "(async function () { const p = window.__p125, l = p.log; await p.bottom(); l.scrollTop -= 600; await p.wait(200); document.getElementById('scrollBtn').click(); await p.wait(80); p.wheel(l, -30); await p.wait(500); const g = p.gap(); await p.bottom(); return g > 40; })()",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "note": "cleanup",
+      "setup": "delete window.__p125; 1",
+      "expect": [
+        {
+          "why": "GUARD: the log follows again for the next fixture",
+          "js": "pinned",
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

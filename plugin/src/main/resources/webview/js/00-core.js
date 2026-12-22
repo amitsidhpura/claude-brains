@@ -83,10 +83,12 @@
 
   // Auto-scroll only when the user is already near the bottom (scroll pinning).
   let pinned = true;
+  let gliding = 0;      // id of the running glide to the bottom, 0 when none — see smoothToBottom
+  let upAskedAt = -1e9; // when the user last asked to scroll up — see askedUp
   const scrollBtn = document.getElementById('scrollBtn');
   function atBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 40; }
   function updateScrollBtn() { if (scrollBtn) scrollBtn.classList.toggle('show', !atBottom()); }
-  function scrollToBottom() { pinned = true; log.scrollTop = log.scrollHeight; updateScrollBtn(); }
+  function scrollToBottom() { pinned = true; gliding = 0; log.scrollTop = log.scrollHeight; updateScrollBtn(); }
   /**
    * Scroll to the bottom and keep re-asserting until the height stops changing. Off-screen turns
    * report an ESTIMATED height (content-visibility + contain-intrinsic-size), so the document grows
@@ -120,9 +122,10 @@
   // scrolls) and filled with innerHTML right after, growing ~a line; the rAF lands on final height.
   let scrollRaf = 0;
   function maybeScroll() {
-    if (pinned) {
+    // a running glide heads for the bottom as it is on each frame: jumping there now would cut it short
+    if (pinned && !gliding) {
       log.scrollTop = log.scrollHeight;
-      if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; if (pinned) log.scrollTop = log.scrollHeight; });
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; if (pinned && !gliding) log.scrollTop = log.scrollHeight; });
     }
     updateScrollBtn();
     // A render that leaves the log too short to scroll fires no scroll event, so the toggle would
@@ -134,15 +137,19 @@
   }
   // animated glide to bottom (manual easeOutCubic — native smooth-scroll doesn't animate reliably
   // in every CEF build). Recomputes the target each frame so it still lands if content grows.
+  // While it runs, `gliding` keeps maybeScroll from jumping ahead (streaming text did, within two
+  // frames: user hand test 2026-12-22). A newer glide, scrollToBottom or the user scrolling up ends it.
+  let glideId = 0;
   function smoothToBottom() {
-    const start = log.scrollTop, t0 = performance.now(), dur = 320;
-    pinned = true;
+    const start = log.scrollTop, t0 = performance.now(), dur = 320, me = ++glideId;
+    pinned = true; gliding = me;
     (function step(now) {
+      if (gliding !== me) return;
       const p = Math.min(1, (now - t0) / dur);
       const target = log.scrollHeight - log.clientHeight;
       log.scrollTop = start + (target - start) * (1 - Math.pow(1 - p, 3));
       if (p < 1) requestAnimationFrame(step);
-      else { log.scrollTop = log.scrollHeight; updateScrollBtn(); }
+      else { gliding = 0; log.scrollTop = log.scrollHeight; updateScrollBtn(); }
     })(t0);
   }
   // External links open in the SYSTEM browser, never in the webview or a CEF popup (2026-08-29,
@@ -201,11 +208,34 @@
   // because a render can leave the log at the top without a scroll event ever firing.
   function updateTopFade() { document.body.classList.toggle('at-top', log.scrollTop <= 1); }
   log.addEventListener('scroll', function () {
-    const up = log.scrollTop < lastScrollTop - 1;
-    lastScrollTop = log.scrollTop;
-    if (up && !atBottom()) pinned = false;       // wheel/drag/keys away from the bottom
-    else if (atBottom()) pinned = true;          // any route back to the bottom re-pins
+    const top = log.scrollTop, up = top < lastScrollTop - 1, down = top > lastScrollTop;
+    lastScrollTop = top;
+    if (up && !atBottom()) { if (!gliding) pinned = false; }   // scrollbar drag, keys: away from the bottom
+    // any route back to the bottom re-pins — but not the first frames of a scroll up, which are
+    // still inside atBottom's 40px
+    else if (atBottom() && (down || performance.now() - upAskedAt > 400)) pinned = true;
     updateScrollBtn(); maybeLoadEarlier(); updateTopFade();
+  });
+  // The user asking to scroll UP releases the pin at once, however small the move. The scroll event
+  // alone cannot: inside 40px it may as well be content that shrank, and while text streams the next
+  // render put the log back before the wheel's own scroll had moved it (user hand test 2026-12-22:
+  // about ten wheel notches without effect).
+  function askedUp() {
+    if (log.scrollTop <= 0) return;
+    pinned = false; gliding = 0; upAskedAt = performance.now();
+  }
+  log.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.shiftKey || e.deltaY >= 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    // a box inside the log (diff, OUT box, long prompt) that can still scroll up takes the wheel itself
+    for (let n = e.target; n && n !== log; n = n.parentElement) {
+      if (n.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+    }
+    askedUp();
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || (e.key !== 'ArrowUp' && e.key !== 'PageUp' && e.key !== 'Home')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .popup')) return;
+    askedUp();
   });
   if (scrollBtn) scrollBtn.onclick = function () { smoothToBottom(); input.focus(); };
 

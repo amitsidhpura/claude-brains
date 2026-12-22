@@ -597,7 +597,7 @@
   // the newest output) changes height: the card's height is simply added to the composer's.
   function padLog() {
     const h = composerEl.offsetHeight + bmExtra();
-    const wasAtBottom = atBottom();
+    const wasAtBottom = pinned && !gliding && atBottom();
     log.style.paddingBottom = (h + 12) + 'px';
     fadeEl.style.height = (h + 18) + 'px';
     if (scrollBtn) scrollBtn.style.bottom = (h + 20) + 'px'; // float just above the composer
