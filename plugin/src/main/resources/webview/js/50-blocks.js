@@ -515,8 +515,9 @@
    * LIVE ONLY, and unavoidably so: none of these events is ever persisted (measured — zero
    * `task_started`/`task_progress`/`task_notification` in any transcript, and zero
    * `isSidechain:true` across 23,123 records). A resumed session keeps the Agent tool line, its
-   * prompt and its result, and loses this line. Recorded in docs/renderer-parity.md as an accepted
-   * divergence rather than a bug, because the alternative is showing nothing while a sub-agent runs.
+   * prompt and its result, and loses this line (cxtify protocol/docs/wire-facts.md
+   * § Sub-agents and background tasks): an accepted divergence rather than a
+   * bug, because the alternative is showing nothing while a sub-agent runs.
    */
   let taskProg = {};   // task_id -> {el, type}; reset per session
   function taskLine(ev, done) {

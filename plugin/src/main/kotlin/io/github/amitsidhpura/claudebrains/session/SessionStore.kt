@@ -1749,7 +1749,7 @@ object SessionStore {
             // "/model haiku" (this function feeds computeTitle's first-user fallback too).
             // Drop list is {/model, /effort} ONLY, by user decisions 2026-08-25 (the /effort one
             // REVERSES the 2026-07-30 "keep the bubble as audit trail" acceptance — the audit
-            // trail is now the confirmation line both paths render; renderer-parity.md).
+            // trail is now the confirmation line both paths render; cxtify decisions.md D63).
             if (name == "/model" || name == "/effort") return null
             val args = CMD_ARGS_RE.find(t)?.groupValues?.get(1)?.trim().orEmpty()
             return if (args.isEmpty()) name else "$name $args"

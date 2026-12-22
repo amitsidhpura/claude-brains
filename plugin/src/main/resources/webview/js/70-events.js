@@ -564,7 +564,7 @@
           }
           // Item 13a. `mcp_servers: [{name, status}]` rides on the init EVENT — NOT on the
           // initialize control response, which the audit assumed and which was probed against
-          // 2.1.222 and does not carry it (see docs/client-parity.md § 13a). The practical
+          // 2.1.222 and does not carry it (see cxtify protocol/docs/wire-vocabulary.md § System subtypes). The practical
           // consequence of that correction: this can only speak from the first turn onward,
           // because that is when the CLI emits `system/init`.
           mcpNotice(ev.mcp_servers);

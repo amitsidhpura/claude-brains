@@ -8,10 +8,11 @@ Needs `./gradlew runIde` up with the panel open (see tools/cdp.py).
 
 WHY THIS EXISTS, and why it is committed
 ----------------------------------------
-docs/client-parity.md's 2026-08-06 pass verified eight live-only items with a headless harness
-that was never checked in. It proved they worked once and can never catch a regression, and the
-branches it covered are exactly the ones that CANNOT be triggered on demand — a rate limit, a
-sub-agent task, a compaction failure. Prose saying "verified" is not a test.
+The client-parity pass of 2026-08-06 (the doc is gone; its last text, with the item numbers cited
+in code and fixtures: `git show 682028e~1:docs/client-parity.md`) verified eight live-only items
+with a headless harness that was never checked in. It proved they worked once and can never
+catch a regression, and the branches it covered are exactly the ones that CANNOT be triggered on
+demand — a rate limit, a sub-agent task, a compaction failure. Prose saying "verified" is not a test.
 
 This is that lane, made reproducible and moved onto real JCEF. Headless Chrome has no compositor,
 so rAF fires ~2.5x/second and ResizeObserver never fires (cxtify testing/gotchas.md G154): anything touching
@@ -25,7 +26,7 @@ which is the whole reason RenderLimits exists.
 FIXTURE PROVENANCE — the thing to keep honest. Each fixture records where its frame shapes come
 from. A fixture invented to match our own handler proves only that the handler is self-consistent;
 it says nothing about what the CLI emits. Where a shape was probed against a real CLI, the item in
-client-parity.md says so, and the fixture cites it. Where it was inferred, the fixture says that
+that doc says so, and the fixture cites it. Where it was inferred, the fixture says that
 too, and the assertion is kept to what the handler must do with the shape it is given.
 """
 import json
