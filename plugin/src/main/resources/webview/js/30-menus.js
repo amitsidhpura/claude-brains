@@ -109,6 +109,8 @@
   });
   document.addEventListener('mouseover', function (e) { if (ptrLive) hoverSel(e.target); });
   function hoverSel(target) {
+    const mi = target.closest && target.closest('#mention .mi');   // the @-menu's rows are no .popup-item
+    if (mi) { selMention(+mi.dataset.i); return; }
     const item = target.closest && target.closest('.popup-item');
     if (!item) return;
     const p = item.closest('.popup');

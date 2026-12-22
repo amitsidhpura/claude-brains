@@ -30,7 +30,8 @@
   display: flex; align-items: baseline; overflow: hidden; }
 .mi .p-head { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mi .p-tail { flex: 0 0 auto; white-space: nowrap; }
-.mi:hover, .mi.sel { background: var(--user-raised-hover); }
+/* .sel is the only paint, as in the popups: a :hover one lit a second row beside the cursor (D155) */
+.mi.sel { background: var(--user-raised-hover); }
 #attachMenu { left: 0; min-width: 220px; }
 #attachMenu .popup-item { align-items: center; }
 .popup-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 6px; color: var(--user-muted);

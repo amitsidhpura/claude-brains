@@ -1,0 +1,87 @@
+{
+ "item": "6.1 — the @ menu paints one highlight, and the mouse moves the same cursor Enter uses (D155, as the other menus: fixture 103)",
+ "branch": "js/30-menus.js hoverSel takes the @ menu's .mi rows through selMention (js/65-slash.js); css/70-popups.css .mi.sel is the only paint",
+ "provenance": "Pure page behaviour, no CLI frames. `files` is OUR OWN Kotlin->page frame. The mouse events are synthetic, in the sequence fixture 103 measured over CDP for the / menu (a redraw under a resting pointer gives a mouseover and no mousemove); :hover itself cannot be synthesised, so step 4 scans the stylesheet for a hover paint. Negative control: the page of c11e0f2, before the fix.",
+ "steps": [
+  {
+   "note": "the menu opens under a resting pointer: the first match keeps the cursor",
+   "setup": "window.__f126={files:files,v:document.getElementById('input').value}; document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,screenX:1203,screenY:1203})); files=['src/one.php','src/two.php','src/three.php','src/four.php']; (function(){const i=document.getElementById('input'); i.value='@src'; i.setSelectionRange(4,4); filesAskedAt=Date.now(); updateAuto();})(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Shift',bubbles:true})); document.querySelectorAll('#mention .mi')[2].dispatchEvent(new MouseEvent('mouseover',{bubbles:true,screenX:1203,screenY:1203})); ",
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#mention .mi').length",
+     "equals": 4,
+     "why": "GUARD: the four files are listed"
+    },
+    {
+     "js": "(function(){ return [].slice.call(document.querySelectorAll('#mention .mi.sel')).map(function(x){return x.textContent}).join(' '); })()",
+     "equals": "src/one.php",
+     "why": "GUARD: a mouseover without a move leaves the cursor on the first match"
+    }
+   ]
+  },
+  {
+   "note": "the pointer really moves onto a row: the cursor follows",
+   "setup": "document.querySelectorAll('#mention .mi')[2].dispatchEvent(new MouseEvent('mousemove',{bubbles:true,screenX:1210,screenY:1203})); ",
+   "expect": [
+    {
+     "js": "(function(){ return [].slice.call(document.querySelectorAll('#mention .mi.sel')).map(function(x){return x.textContent}).join(' '); })()",
+     "equals": "src/three.php",
+     "why": "DISCRIMINATING: exactly one row wears the cursor, the one under the pointer"
+    },
+    {
+     "js": "menuSel",
+     "equals": 2,
+     "why": "DISCRIMINATING: Enter would take that row"
+    }
+   ]
+  },
+  {
+   "note": "the arrow keys go on from there",
+   "setup": "document.getElementById('input').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));",
+   "expect": [
+    {
+     "js": "(function(){ return [].slice.call(document.querySelectorAll('#mention .mi.sel')).map(function(x){return x.textContent}).join(' '); })()",
+     "equals": "src/four.php",
+     "why": "DISCRIMINATING: one row down from the row the mouse chose"
+    }
+   ]
+  },
+  {
+   "note": "ONE highlight: no rule paints an @ row on :hover",
+   "expect": [
+    {
+     "js": "[].some.call(document.styleSheets, function(sh){ try { return [].some.call(sh.cssRules, function(r){ return (r.selectorText||'').indexOf('.mi.sel') >= 0; }); } catch (e) { return false; } })",
+     "equals": true,
+     "why": "GUARD: the scan can see the menu's own rule"
+    },
+    {
+     "js": "[].reduce.call(document.styleSheets, function(n, sh){ try { return n + [].filter.call(sh.cssRules, function(r){ return /\\.mi:hover/.test(r.selectorText||''); }).length; } catch (e) { return n; } }, 0)",
+     "equals": 0,
+     "why": "DISCRIMINATING: no .mi:hover paint left"
+    }
+   ]
+  },
+  {
+   "note": "Enter takes the row the mouse chose",
+   "setup": "document.querySelectorAll('#mention .mi')[0].dispatchEvent(new MouseEvent('mousemove',{bubbles:true,screenX:1220,screenY:1203})); document.getElementById('input').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));",
+   "expect": [
+    {
+     "js": "document.getElementById('input').value",
+     "equals": "@src/one.php ",
+     "why": "DISCRIMINATING: the file under the pointer goes into the message"
+    }
+   ]
+  },
+  {
+   "note": "cleanup: the panel's own file list and draft are back",
+   "setup": "files=window.__f126.files; document.getElementById('input').value=window.__f126.v; autoGrow(); hideMenu(); delete window.__f126;",
+   "expect": [
+    {
+     "js": "document.getElementById('mention').style.display",
+     "equals": "none",
+     "why": "GUARD: menu closed"
+    }
+   ]
+  }
+ ]
+}

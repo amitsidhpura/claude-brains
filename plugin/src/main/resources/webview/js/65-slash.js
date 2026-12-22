@@ -436,10 +436,14 @@
     input.setSelectionRange(caret, caret);
     input.focus(); hideMenu(); autoGrow();
   }
+  // The @-menu's one cursor: the arrow keys and hoverSel (30-menus.js) both move it, Enter takes it.
+  function selMention(i) {
+    menuSel = i;
+    Array.prototype.forEach.call(menu.children, function (c, n) { c.classList.toggle('sel', n === i); });
+  }
   function moveSel(d) {
     if (!menuItems.length) return;
-    menuSel = (menuSel + d + menuItems.length) % menuItems.length;
-    Array.prototype.forEach.call(menu.children, function (c, i) { c.classList.toggle('sel', i === menuSel); });
+    selMention((menuSel + d + menuItems.length) % menuItems.length);
     const selEl = menu.children[menuSel]; if (selEl) selEl.scrollIntoView({ block: 'nearest' });
   }
   // Returning focus to a caret that sits in an @-token reopens the menu — outside-click is a
