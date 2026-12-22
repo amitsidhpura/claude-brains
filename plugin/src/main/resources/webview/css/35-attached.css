@@ -52,7 +52,7 @@
 /* Truncation marker: what a cap PERMANENTLY dropped, as opposed to .fold, which only hides content
    it still holds. It sits OUTSIDE .io-row entirely — two reasons, and both must hold. The row is
    the horizontal scroll box, so a marker inside it slides away with the text; and foldBlock
-   collapses .io-v to three lines, so a marker inside THAT would be folded away — the notice that
+   collapses .io-row to three lines, so a marker inside THAT would be folded away — the notice that
    content was cut, cut. Its 42px indent aligns it with .io-v: the row's 10px padding + .io-k's
    22px min-width + the 10px gap (keep the four in step if any of them changes).
    The row is deliberately NOT flex-wrap now that nothing needs to wrap onto a second line: with

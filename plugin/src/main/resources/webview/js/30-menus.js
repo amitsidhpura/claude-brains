@@ -171,8 +171,8 @@
     // Don't ask (4.7) is DISPLAYED, never offered — VS Code's rule exactly (its picker unshifts
     // dontAsk only while it IS the current mode). The row exists so the unknown-mode guard in
     // applyCliMode accepts the CLI's broadcast, and it hides the moment any other mode is current,
-    // so the menu never hands out a mode the user can only enter from their settings
-    // (`permissions.defaultMode`, honoured on first run when nothing is persisted — no __mode push).
+    // so the menu never hands out a mode the panel does not offer. `permissions.defaultMode` cannot
+    // bring it in any more: since 2026-11-26 the CLI is always launched with the project's own mode.
     const dontAsk = modeItemsEl.querySelector('.popup-item[data-v="dontAsk"]');
     if (dontAsk) dontAsk.hidden = currentMode !== 'dontAsk';
     Array.prototype.forEach.call(modeItemsEl.querySelectorAll('.popup-item'), function (item) {

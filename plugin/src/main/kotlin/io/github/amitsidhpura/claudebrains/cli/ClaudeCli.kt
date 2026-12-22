@@ -33,9 +33,10 @@ data class Attachment(val kind: String, val mediaType: String, val data: String,
  *    we surface it through [onPermission] and answer with `control_response` on stdin.
  *
  * Permission routing is enabled by `--permission-prompt-tool stdio` (the SDK sentinel that sends
- * permission requests over stdio) plus `--permission-mode` — only when the user has picked a mode;
- * without the flag the CLI applies its own precedence (`permissions.defaultMode` from the settings
- * files, else its default), and the flag beats the file (measured 2026-09-04, checklist 4.7).
+ * permission requests over stdio) plus `--permission-mode`, which the panel always sends since
+ * 2026-11-26 (`manual` when the project never picked a mode). The flag beats the user's
+ * `permissions.defaultMode`; without it the CLI would apply that setting, else its own default
+ * (measured 2026-09-04, checklist 4.7).
  *
  * A third lane rides the same control channel: host-registered HOOKS. The `initialize` request
  * declares them (`hooks: {PreToolUse: [{matcher, hookCallbackIds}]}` — the SDK's own shape, read
@@ -175,8 +176,8 @@ class ClaudeCli(
         // push("--add-dir", l)`). Measured 2026-09-05: a Read inside such a directory runs with no
         // can_use_tool; without the flag it asks on every touch.
         addDirs.forEach { cmd += listOf("--add-dir", it) }
-        // Omitted when nothing is persisted (see the class doc): the CLI then honours the user's
-        // own `permissions.defaultMode`, which the flag would otherwise silently beat.
+        // The panel always passes a mode (see the class doc). Null leaves the flag out, and the CLI
+        // then honours the user's own `permissions.defaultMode`, which the flag beats.
         if (permissionMode != null) {
             cmd += listOf("--permission-mode", permissionMode)
         }

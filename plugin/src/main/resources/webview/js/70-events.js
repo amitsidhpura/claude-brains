@@ -572,9 +572,10 @@
           // WATCH (checklist 9.7, deferred 2026-08-29): the CLI switched the turn to its fallback
           // model — `{trigger: model_not_found|permission_denied|overloaded|server_error|
           // last_resort|model_blocked, original_model, fallback_model, content}` (schema read from
-          // the 2.1.251 binary; NEVER observed on this wire). The panel declares no
-          // supportedDialogKinds, so the overage consent never reaches it and the chip would keep
-          // the old name. No render until one is seen: the first lands here for CDP
+          // the 2.1.251 binary; NEVER observed on this wire). The panel does not
+          // declare the `fable_overage_consent_prompt` dialog kind (ClaudeCli.DIALOG_KINDS), so the
+          // overage consent never reaches it and the chip would keep the old name.
+          // No render until one is seen: the first lands here for CDP
           // (window.__modelFallbackSeen) and once in the console, exactly like __ambientSeen.
           if (!window.__modelFallbackSeen) {
             window.__modelFallbackSeen = ev;
@@ -864,8 +865,8 @@
         }
         // `early` = the process died before producing a single protocol frame (set host-side) —
         // an argument-parse rejection, which in practice is an old CLI meeting a newer flag
-        // vocabulary (a pre-2.1.220 install rejects `--permission-mode manual`). Advice, not a
-        // second error, so the plain muted dress; a mid-session crash never carries the flag.
+        // vocabulary (an install before 2.1.200 rejects `--permission-mode manual`, D103).
+        // Advice, not a second error, so the plain muted dress; a mid-session crash never carries the flag.
         if (ev.early) {
           statusLine('Your Claude CLI may be out of date — run `claude update` in a terminal.', SVG_ALERT);
         }

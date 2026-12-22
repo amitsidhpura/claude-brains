@@ -25,7 +25,7 @@
     {
      "js": "window.__rail.iconDelta",
      "equals": 0,
-     "why": "DISCRIMINATING: its icon's left edge coincides with the 1M row's, i.e. the moved row landed on the footer rail (null pre-move)"
+     "why": "DISCRIMINATING: its icon's left edge coincides with the first switch row's (Fast mode since the 1M switch was retired, 2026-10-10), i.e. the moved row landed on the footer rail (null pre-move)"
     },
     {
      "js": "window.__rail.svgSlot",

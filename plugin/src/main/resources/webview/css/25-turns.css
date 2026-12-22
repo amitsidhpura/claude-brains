@@ -85,7 +85,8 @@
         rule 1 for free: `overflow: hidden` below crops the element it lands on, which is the same
         element that scrolls. Split them across two elements and a collapsed block keeps its
         scrollbar — the bug .io-row had until 2026-08-12.
-   Holders: .diff · .card .cmd · .codeblock pre · .io-row · .compact-sum (not scrollable, it wraps).
+   Holders: .diff · .card .cmd · .codeblock pre · .io-row · .ask-prev pre ·
+   .compact-sum (not scrollable, it wraps) · .msg-user (wraps too; opened it scrolls, see below).
    .io-row's left padding sits on its sticky .io-k instead — see there for why; the 10px is still
    there, just owned by the label. */
 .fold { cursor: pointer; }

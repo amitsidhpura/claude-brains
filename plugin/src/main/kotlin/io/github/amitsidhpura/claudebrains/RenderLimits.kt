@@ -131,9 +131,9 @@ object RenderLimits {
      * not. Together they account for 59 of the 74 tool lines that rendered blank and shouldn't have;
      * the other 15 were `browser_evaluate`, which went to [IN_KEYS] instead — see below.
      *
-     * Tools that are STILL blank are blank BY DESIGN, not by omission: Bash (458 — the command is
-     * in the IN box), AskUserQuestion (49 — the card is the content), ExitPlanMode (11 — the plan
-     * card), TodoWrite (11 — the checklist below it IS the content, item 14),
+     * Tools that are STILL blank are blank BY DESIGN, not by omission: Bash without a
+     * `description` (458 — the command is in the IN box), AskUserQuestion (49 — the card is the
+     * content), ExitPlanMode (11 — the plan card), TodoWrite (11 — the checklist below it IS the content, item 14),
      * mcp__playwright__browser_evaluate (15 — its `function` is in the IN box, exactly like Bash).
      * `todos` and `plan` are deliberately NOT in the chain: both are structures, and stringifying
      * one into a 140-char description would be worse than the blank it replaces. `function` was in
@@ -250,9 +250,9 @@ object RenderLimits {
      *     </persisted-output>
      *
      * Replay gets the same facts as real fields (`toolUseResult.persistedOutputSize` / `Path`), but
-     * the LIVE stream event carries no `toolUseResult` at all (probed in runIde 2026-08-05), so
-     * parsing this wrapper is the only way live can match replay. It also stops the raw tag being
-     * rendered to the user — it is an injected wrapper of the family `cleanInjected()` strips.
+     * the LIVE frame's sidecar (`tool_use_result`, there since 2.1.270 at the latest) has not been
+     * seen to carry those two, so parsing this wrapper is how live matches replay. It also stops
+     * the raw tag being rendered to the user — it is an injected wrapper of the family `cleanInjected()` strips.
      */
     data class Spill(val preview: String, val bytes: Long?, val path: String?)
 
@@ -367,9 +367,9 @@ object RenderLimits {
      * never skipped": **a caveat is never skipped either.**
      *
      * Extracted from the TEXT rather than from `toolUseResult.staleRecovered`, deliberately: the
-     * flag exists only on the replayed record (the live stream carries no `toolUseResult` at all,
-     * probed 2026-08-05), whereas this sentence is in the result content on BOTH paths. One rule,
-     * both renderers, no divergence.
+     * flag is known from the replayed record only (the live sidecar was never seen to carry it),
+     * whereas this sentence is in the result content on BOTH paths. One rule, both renderers, no
+     * divergence.
      *
      * Anchored to the END so a `(note: …)` occurring inside ordinary output — a compiler message, a
      * quoted log line — cannot be mistaken for the CLI's own caveat.

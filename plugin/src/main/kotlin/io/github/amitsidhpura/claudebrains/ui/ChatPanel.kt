@@ -1006,9 +1006,9 @@ class ChatPanel(private val project: Project, parent: Disposable) {
                         session.stderrTail().takeIf { it.isNotEmpty() }
                             ?.let { put("stderr", it.joinToString("\n")) }
                         // Died without ever speaking the protocol = an argument-parse rejection,
-                        // in practice an old CLI meeting a newer flag vocabulary (pre-2.1.220
-                        // rejects `--permission-mode manual`). The webview turns this into the
-                        // "may be out of date" hint; a mid-session crash must not carry it.
+                        // in practice an old CLI meeting a newer flag vocabulary (before 2.1.200
+                        // it rejects `--permission-mode manual`, D103). The webview turns this
+                        // into the "may be out of date" hint; a mid-session crash must not carry it.
                         if (!session.sawFrame()) put("early", true)
                     }
                 })

@@ -54,19 +54,34 @@ line three of the text
 line four of the text</pre></div>
 </div>
 
-<div class="case"><div class="name">.io-v (Bash IN)</div>
-  <div class="io"><div class="io-row"><span class="io-k">IN</span><div class="io-v fold" id="s-io">line one of the text
+<div class="case"><div class="name">.io-row (Bash IN)</div>
+  <div class="io"><div class="io-row fold" id="s-io"><span class="io-k">IN</span><div class="io-v">line one of the text
 line two of the text
 line three of the text
 line four of the text</div></div></div>
 </div>
 
+<div class="case"><div class="name">.compact-sum</div>
+  <div class="compact"><div class="compact-sum fold" id="s-sum">line one of the text
+line two of the text
+line three of the text
+line four of the text</div></div>
+</div>
+
+<div class="case"><div class="name">.ask-prev pre</div>
+  <div class="card"><div class="ask-prev"><pre class="fold" id="s-ask">line one of the text
+line two of the text
+line three of the text
+line four of the text</pre></div></div>
+</div>
+
 <script>
 // Report, per surface: the fade element's box relative to the 3rd text line, and the offsets
 // (as a fraction of the line) where the gradient starts and reaches full opacity.
+var SURFACES = ['s-user', 's-cmd', 's-diff', 's-pre', 's-io', 's-sum', 's-ask'];
 window.__probe = function () {
   var out = [];
-  ['s-user', 's-cmd', 's-diff', 's-pre', 's-io'].forEach(function (id) {
+  SURFACES.forEach(function (id) {
     var el = document.getElementById(id);
     var cs = getComputedStyle(el);
     // line-height computes to "normal" here, so measure 1lh with a throwaway child
@@ -108,7 +123,7 @@ if (location.hash.indexOf('wide') >= 0)
     e.innerHTML = e.innerHTML.replace(/the text/g, 'the text ' + '/home/syncroze/Sites/claude-brains/plugin/src/main/resources/webview/chat.css');
   });
 window.__scroll = function () {
-  return ['s-user', 's-cmd', 's-diff', 's-pre', 's-io'].map(function (id) {
+  return SURFACES.map(function (id) {
     var el = document.getElementById(id), cs = getComputedStyle(el);
     var borders = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     return { id: id, overflowX: cs.overflowX, overflowY: cs.overflowY,

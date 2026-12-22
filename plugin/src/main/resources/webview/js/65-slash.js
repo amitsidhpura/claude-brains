@@ -83,7 +83,7 @@
   function cmdTakesArg(c) { return !!((c && c.argumentHint) || '').trim(); }
 
   // 7.12 Recent first: name (lowercased, canonical) -> epoch ms of its last send. Kotlin owns the
-  // store (application-level, so it survives restarts and spans projects) and seeds it on every
+  // store (per project since 2026-11-26, D208; it survives restarts) and seeds it on every
   // load as __cmdRecent; a send updates the local copy at once so the next menu already ranks it.
   let cmdRecent = {};
   function noteCmdUsed(name) {
@@ -204,11 +204,11 @@
      A row of chips above the input card: one click sends a command the user pinned, with no typing
      and no menu (user, 2026-11-22). Pinned and unpinned ONLY from the / menu's rows (the .pi-pin
      toggle renderSlash draws) — the strip itself carries commands and the +N overflow, nothing
-     else. Kotlin owns the store (application-level like the model pick, so the pins are the same
-     in every project) and seeds it on every load as __cmdPins; a toggle sends the whole list back.
+     else. Kotlin owns the store (per project like the model pick, since 2026-11-26, D208) and seeds
+     it on every load as __cmdPins; a toggle sends the whole list back.
      A pin is DRAWN only while its command is in the roster and enabled here (cmdKind), so a
-     project without that command shows no dead chip — the pin itself is kept for the projects
-     that have it. No keyboard shortcuts: the plugin binds none (decision 2026-08-09). Fixture 107. */
+     command that is gone shows no dead chip — the pin itself is kept in case it comes back.
+     No keyboard shortcuts: the plugin binds none (decision 2026-08-09). Fixture 107. */
   let cmdPins = [];   // canonical lowercased names, in pin order
   const pinsEl = document.getElementById('pins'), pinMore = document.getElementById('pinMore'),
         pinMoreWrap = pinMore.parentNode, pinList = document.getElementById('pinList');

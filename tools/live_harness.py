@@ -116,7 +116,8 @@ def run(names, shots):
     # left the sandbox panel with fixture 52's five commands until a New conversation re-seeded
     # it (measured 2026-11-22, each fixture run alone: 2, 2, 0, 7, 5 and 5 commands left behind
     # against 84 real ones). The roster is the page's own, pushed by Kotlin; keep the one the run
-    # found and put it back at the end, whatever the fixtures did in between.
+    # found and put it back at the end, whatever the fixtures did in between. Fixtures 36
+    # (commands_changed) and 123 (__commands) replace it as well and leave it so.
     roster = panel.eval("JSON.stringify(slashCommands)")
     try:
         for f in files:

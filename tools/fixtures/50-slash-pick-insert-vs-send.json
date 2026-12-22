@@ -154,7 +154,7 @@
         {
           "js": "busy",
           "equals": false,
-          "why": "GUARD: busy reset — clearLogUI does not do it, and fixture 44 documents what a leaked flag costs"
+          "why": "GUARD: busy reset, by the setBusy(false) above and by __clear (clearLogUI ends with it); fixture 44 documents what a leaked flag costs"
         },
         {
           "js": "typeof window.__bridge",

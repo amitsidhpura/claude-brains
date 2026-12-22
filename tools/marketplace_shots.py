@@ -43,13 +43,15 @@ def kotlin_const(name: str) -> str:
 
 
 def limits_js() -> str:
-    arr = lambda xs: "[" + ",".join('"%s"' % x for x in xs) + "]"
-    return ("{descMax:%s,cmdMax:%s,outMax:%s,pathTailMax:%s,descKeys:%s,pathKeys:%s,resultSkip:%s,"
-            "inKeys:%s,plumbingTags:%s,planDenyPrefix:%s,planCommentsHeader:%s,tweakNote:%s}" % (
-                kotlin_const("DESC_MAX"), kotlin_const("CMD_MAX"), kotlin_const("OUT_MAX"),
-                kotlin_const("PATH_TAIL_MAX"), arr(kotlin_list("DESC_KEYS")), arr(kotlin_list("PATH_KEYS")),
-                arr(kotlin_list("RESULT_SKIP")), arr(kotlin_list("IN_KEYS")), arr(kotlin_list("PLUMBING_TAGS")),
-                kotlin_const("PLAN_DENY_PREFIX"), kotlin_const("PLAN_COMMENTS_HEADER"), kotlin_const("TWEAK_NOTE")))
+    """window.LIMITS as RenderLimits.asJs() builds it. The key list is read from asJs's own string
+    template, not repeated here: a copy of it lacked three keys until 2026-12-23."""
+    src = (KT / "RenderLimits.kt").read_text()
+    body = src[src.index("fun asJs(): String {"):]
+    body = body[body.index("return "):re.search(r"^    \}$", body, re.M).start()]
+    tpl = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', body)).replace('\\"', '"')
+    tpl = re.sub(r"\$\{arr\((\w+)\)\}",
+                 lambda m: "[" + ",".join('"%s"' % x for x in kotlin_list(m.group(1))) + "]", tpl)
+    return re.sub(r"\$([A-Z_]+)", lambda m: kotlin_const(m.group(1)).strip('"'), tpl)
 
 
 def manifest(name: str, ext: str) -> list:

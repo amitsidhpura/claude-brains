@@ -392,8 +392,8 @@
       // modified on disk since you last read it". RESULT_SKIP drops Edit/Write text because
       // "updated successfully" restates the diff, but this parenthetical restates nothing: the card
       // still says ✓ Applied and nothing else on screen says the file moved under us. Mirrors
-      // RenderLimits.resultNote; read from the TEXT because `staleRecovered` rides on
-      // toolUseResult, which the live stream does not carry.
+      // RenderLimits.resultNote; read from the TEXT, which both paths have: `staleRecovered`
+      // was never seen on the live sidecar.
       { const note = resultNote(resultRaw);
         if (note) { const n = noteLine(note); if (n) (t.io || t.el).after(n); } }
       // Auto-approved edit (4.4): no permission card claimed this tool_use (supersedeEdit
