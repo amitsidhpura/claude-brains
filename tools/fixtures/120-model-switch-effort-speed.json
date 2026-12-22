@@ -1,11 +1,11 @@
 {
  "item": "Model-switch list items 1, 2 and 5 (2026-11-25): the marker takes effort, speed and reason besides model; an effort change rides the slider's muted /effort turn, fast mode the footer switch's apply_flag_settings; the continue goes only after every change; the line shows each change and the reason",
  "branch": "js/20-markdown.js handoffParse / handoffLine · js/80-gauge.js handoffProblem / startHandoff / handoffAdvance / handoffContinue / handoffEffortDone · js/70-events.js the effortMuted result arm",
- "provenance": "The marker texts are hand-made in the protocol's shape (resources/handoff/protocol.md as of 2026-11-25); the assistant frames are un-streamed in the wire's shape, as fixture 119's later steps. The effort turn's result is shaped like the CLI's local-command result the slider's gate already swallows (num_turns 0). window.__bridge is wrapped for the whole fixture, so no /effort turn, model switch or fast-mode request reaches the CLI; the last step restores the bridge, the model chip, the effort slider and fast mode.",
+ "provenance": "The marker texts are hand-made in the protocol's shape (resources/handoff/protocol.md as of 2026-11-25); the assistant frames are un-streamed in the wire's shape, as fixture 119's later steps. The effort turn's result is shaped like the CLI's local-command result the slider's gate already swallows (num_turns 0). window.__bridge is wrapped for the whole fixture, so no /effort turn, model switch or fast-mode request reaches the CLI; the last step restores the bridge, the model chip, the effort slider and fast mode. The model list is the fixture's own since 2026-12-23: the default, opus and haiku rows as CLI 2.1.340 sent them (taped 2026-12-09), where Opus 5.5 has supportsFastMode and Haiku 5.5 has not. It read the live list before, and 7 rows failed once CLI 2.1.355 made opus Opus 5.6, which has no fast mode.",
  "steps": [
   {
    "note": "an effort-only change: no model switch, the slider's /effort turn, then the continue once that turn's result is in",
-   "setup": "window.__realBridge120=window.__realBridge120||window.__bridge; window.__b120=[]; window.__bridge=function(j){window.__b120.push(JSON.parse(j));};window.__m120=currentModel; window.__ef120=efDots.findIndex(function(d){return d.classList.contains('cur');}); window.__fast120=fastModeState;setBusy(false); effortMuted=false; window.onClaudeEvent(JSON.stringify({type:'__clear'})); window.__b120=[];showModel('haiku'); fastModeState='off'; syncModelFooter(); sendTurn('go', []); window.__b120=[];",
+   "setup": "window.__realBridge120=window.__realBridge120||window.__bridge; window.__b120=[]; window.__bridge=function(j){window.__b120.push(JSON.parse(j));};window.__m120=currentModel; window.__ef120=efDots.findIndex(function(d){return d.classList.contains('cur');}); window.__fast120=fastModeState; window.__models120=window.__models120||models; models=[{\"value\": \"default\", \"resolvedModel\": \"claude-opus-5-5\", \"displayName\": \"Default (recommended)\", \"description\": \"Opus 5.5 · Best for everyday, complex tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"opus\", \"resolvedModel\": \"claude-opus-5-5\", \"displayName\": \"Opus 5.5\", \"description\": \"For complex work and everyday tasks\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsFastMode\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}, {\"value\": \"haiku\", \"resolvedModel\": \"claude-haiku-5-5\", \"displayName\": \"Haiku 5.5\", \"description\": \"Fastest for quick answers\", \"supportsEffort\": true, \"supportedEffortLevels\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"supportsAdaptiveThinking\": true, \"supportsAutoMode\": true, \"supportsThinkingOff\": false}]; renderModels();setBusy(false); effortMuted=false; window.onClaudeEvent(JSON.stringify({type:'__clear'})); window.__b120=[];showModel('haiku'); fastModeState='off'; syncModelFooter(); sendTurn('go', []); window.__b120=[];",
    "frames": [
     {
      "type": "assistant",
@@ -288,9 +288,14 @@
    "setup": "setBusy(false); effortMuted=false; window.onClaudeEvent(JSON.stringify({type:'__clear'})); window.__b120=[];",
    "expect": [
     {
-     "js": "(function(){ if(window.__realBridge120){window.__bridge=window.__realBridge120; window.__realBridge120=null;} if(window.__m120) showModel(window.__m120); if(window.__ef120>=0) setEffortUI(window.__ef120); if(window.__fast120) fastModeState=window.__fast120; fastModeReason=''; syncModelFooter(); effortMuted=false; window.onClaudeEvent(JSON.stringify({type:'__clear'})); return currentModel===window.__m120; })()",
+     "js": "(function(){ if(window.__realBridge120){window.__bridge=window.__realBridge120; window.__realBridge120=null;} if(window.__models120){models=window.__models120; window.__liveRows120=models.length; window.__models120=null; renderModels();} if(window.__m120) showModel(window.__m120); if(window.__ef120>=0) setEffortUI(window.__ef120); if(window.__fast120) fastModeState=window.__fast120; fastModeReason=''; syncModelFooter(); effortMuted=false; window.onClaudeEvent(JSON.stringify({type:'__clear'})); return currentModel===window.__m120; })()",
      "equals": true,
      "why": "GUARD: cleanup"
+    },
+    {
+     "js": "(function(){ const ok=models.length===window.__liveRows120; delete window.__liveRows120; return ok; })()",
+     "equals": true,
+     "why": "GUARD: the panel's own model list is back"
     }
    ]
   }
