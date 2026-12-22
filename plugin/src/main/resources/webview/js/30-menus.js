@@ -459,9 +459,9 @@
     tglFast.disabled = !fastOk;
     setTgl(tglFast, fastOk && fastModeState !== 'off');
     tglFast.classList.toggle('cooldown', fastOk && fastModeState === 'cooldown');
-    tglFast.title = !fastOk ? 'Fast mode — not supported by this model (Opus only)'
+    tglFast.title = !fastOk ? 'Fast mode — not supported by this model'
       : fastModeReason ? 'Fast mode: ' + fastModeReason
-      : fastModeState === 'cooldown' ? 'Fast mode: cooling down' : 'Faster responses (Opus only)';
+      : fastModeState === 'cooldown' ? 'Fast mode: cooling down' : 'Faster responses';
     // 9.10: the roster's supportsThinkingOff:false marks a model that thinks whatever
     // set_max_thinking_tokens says (probed 2026-11-22 on 2.1.330: 0 kills the thinking block on
     // Haiku 4.5 and Sonnet 5, and is acked then ignored on Haiku 5.5 and Sonnet 5.5). There the

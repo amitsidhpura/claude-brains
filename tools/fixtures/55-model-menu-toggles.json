@@ -31,7 +31,7 @@
   },
   {
    "note": "fast gating follows supportsFastMode: live on default (CLI truth), disabled on sonnet",
-   "setup": "window.__mm3 = (function () { const items = [ { value: 'default', resolvedModel: 'claude-opus-5[1m]', displayName: 'Default (recommended)', description: 'Opus 5 with 1M context', supportsFastMode: true }, { value: 'opus[1m]', resolvedModel: 'claude-opus-5[1m]', displayName: 'Opus (1M context)', description: 'Opus 5 with 1M context', supportsFastMode: true }, { value: 'sonnet', resolvedModel: 'claude-sonnet-5', displayName: 'Sonnet', description: 'Sonnet 5' } ]; window.onClaudeEvent(JSON.stringify({ type: '__models', selected: 'default', items: items })); const tf = document.getElementById('tglFast'); const out = { fastEnabled: !tf.disabled }; window.onClaudeEvent(JSON.stringify({ type: '__models', selected: 'sonnet', items: items })); out.fastDisabledOnSonnet = tf.disabled; return out; })();",
+   "setup": "window.__mm3 = (function () { const items = [ { value: 'default', resolvedModel: 'claude-opus-5[1m]', displayName: 'Default (recommended)', description: 'Opus 5 with 1M context', supportsFastMode: true }, { value: 'opus[1m]', resolvedModel: 'claude-opus-5[1m]', displayName: 'Opus (1M context)', description: 'Opus 5 with 1M context', supportsFastMode: true }, { value: 'sonnet', resolvedModel: 'claude-sonnet-5', displayName: 'Sonnet', description: 'Sonnet 5' } ]; window.onClaudeEvent(JSON.stringify({ type: '__models', selected: 'default', items: items })); const tf = document.getElementById('tglFast'); const out = { fastEnabled: !tf.disabled, liveTitle: tf.title }; window.onClaudeEvent(JSON.stringify({ type: '__models', selected: 'sonnet', items: items })); out.fastDisabledOnSonnet = tf.disabled; out.offTitle = tf.title; return out; })();",
    "expect": [
     {
      "js": "window.__mm3.fastEnabled",
@@ -42,6 +42,16 @@
      "js": "window.__mm3.fastDisabledOnSonnet",
      "equals": true,
      "why": "DISCRIMINATING: sonnet has no supportsFastMode — the [1m]-stripped roster lookup gates the switch"
+    },
+    {
+     "js": "window.__mm3.liveTitle",
+     "equals": "Faster responses",
+     "why": "DISCRIMINATING: the tooltip names no model family — it said 'Opus only' until 2026-12-23, while Fable 5.2 has fast mode and Opus 5.6 has not"
+    },
+    {
+     "js": "window.__mm3.offTitle",
+     "equals": "Fast mode — not supported by this model",
+     "why": "DISCRIMINATING: the locked switch says why, for this model only"
     }
    ]
   },
