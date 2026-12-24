@@ -49,11 +49,24 @@
       items.forEach(function (x) { x.classList.remove('sel'); });
       // A `nosel` popup is a status readout, not a picker (the background roster): seeding a cursor
       // on open advertises a selection that can never be acted on.
-      if (p.classList.contains('nosel')) return;
-      const cur = p.querySelector('.popup-item.on') || items[0];
+      const cur = p.classList.contains('nosel') ? null : p.querySelector('.popup-item.on') || items[0];
       if (cur) cur.classList.add('sel');
     }
+    keepInPanel(p);
   }
+  // A popup hangs off its chip, and in a narrow panel a chip far along the bar pushed it over the
+  // edge: the background tasks lost 21px at 420px once the Remote Control phone joined the bar
+  // (measured 2026-12-25). It moves in just as far as it must. One wider than the panel first gets
+  // the panel's width, its texts cut with an ellipsis: the mode menu is as wide as its longest description, 484px.
+  function keepInPanel(p) {
+    p.style.transform = p.style.maxWidth = '';
+    const b = document.body.getBoundingClientRect(), gap = 8, room = b.width - 2 * gap;
+    if (p.getBoundingClientRect().width > room) p.style.maxWidth = room + 'px';
+    const r = p.getBoundingClientRect();
+    const dx = Math.max(b.left + gap - r.left, Math.min(0, b.right - gap - r.right));
+    if (dx) p.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
+  window.addEventListener('resize', function () { const p = activeMenu(); if (p) keepInPanel(p); });
   function activeMenu() {
     for (let i = 0; i < MENUS.length; i++) if (menuEl(MENUS[i]).classList.contains('show')) return menuEl(MENUS[i]);
     return null;

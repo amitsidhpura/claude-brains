@@ -73,7 +73,7 @@
 #input { width: 100%; resize: none; background: transparent; color: var(--fg); border: 0; outline: none;
   font: inherit; line-height: 20px; height: 20px; max-height: 200px; padding: 0; overflow-y: hidden; }
 #input::placeholder { color: var(--user-muted); }
-#inputbar { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 8px -12px 0; padding: 8px 12px 0; border-top: 1px solid var(--user-divider); }
+#inputbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px -12px 0; padding: 8px 12px 0; border-top: 1px solid var(--user-divider); }
 #inputbar .left, #inputbar .right { display: flex; align-items: center; gap: 10px; }
 /* Queued messages (client-parity item 24) — typed while a turn was running, waiting their turn.
    Wears the composer's own raised surface so they read as part of the input, not as transcript.

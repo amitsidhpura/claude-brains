@@ -1,0 +1,89 @@
+{
+ "item": "narrow panels — a message box popup stays inside the panel, and the bar's two halves keep a gap",
+ "branch": "keepInPanel in tg (30-menus.js); #inputbar gap in 60-composer.css; .popup min-width in 70-popups.css",
+ "provenance": "Pure DOM geometry; background_tasks_changed has the shape of fixture 23's frame, rcMenu is opened by the panel's own __remote state. Found 2026-12-25 while drawing the Marketplace images at 420px: with the 8.12 phone in the bar the background-task popup ended 21px past the panel and '2 tasks' touched the model icon; before 0.23.0 the same popup left the panel below about 413px. The mode menu, 484px wide, never fitted a narrow panel. The .popup min-width, min(330px, 100vw - 16px), follows the real viewport, which body.style.width does not change: measured apart, in Chrome iframes 300 to 600px wide. NEGATIVE CONTROL RUN 2026-12-25 against the sandbox serving the 0.23.0 page: 4 failed, 4 passed.",
+ "steps": [
+  {
+   "note": "at 420, 360 and 700px",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "background_tasks_changed",
+     "tasks": [
+      {
+       "task_id": "bg_a",
+       "task_type": "local_bash",
+       "description": "npm run dev"
+      },
+      {
+       "task_id": "bg_b",
+       "task_type": "local_bash",
+       "description": "npm run build -- --watch"
+      }
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.getElementById('bgChip').textContent",
+     "contains": "2 tasks",
+     "why": "GUARD: the chip shows"
+    }
+   ]
+  },
+  {
+   "note": "measured",
+   "setup": "window.__f128=(function(){const keep={w:document.body.style.width,av:remote.available,ctx:document.getElementById('ctxChip').hidden,chip:document.getElementById('modelChip').innerHTML,title:document.getElementById('modelChip').title};onRemoteState({available:true}); setModelChip('Default (Opus 5.6)','Default (Opus 5.6)');const m=function(id){closeMenus();tg(id);const p=document.getElementById(id).getBoundingClientRect(),b=document.body.getBoundingClientRect();closeMenus();return Math.round(Math.min(b.right-p.right,p.left-b.left));};const at=function(w){document.body.style.width=w+'px';const l=document.querySelector('#inputbar .left').getBoundingClientRect(),r=document.querySelector('#inputbar .right').getBoundingClientRect();return {gap:Math.round(r.left-l.right),bg:m('bgMenu'),rc:m('rcMenu'),mode:m('modeMenu'),model:m('modelMenu')};};const o={keep:keep,n420:at(420),n360:at(360),wide:at(700)};document.body.style.width='700px';closeMenus();tg('bgMenu');o.wideShift=document.getElementById('bgMenu').style.transform;closeMenus();document.body.style.width=keep.w;return o;})();",
+   "expect": [
+    {
+     "js": "window.__f128.n420.bg",
+     "atLeast": 8,
+     "why": "DISCRIMINATING: the background tasks stay inside a 420px panel"
+    },
+    {
+     "js": "window.__f128.n360.bg",
+     "atLeast": 8,
+     "why": "DISCRIMINATING: and inside a 360px one"
+    },
+    {
+     "js": "window.__f128.n420.gap",
+     "atLeast": 10,
+     "why": "GUARD: '2 tasks' does not touch the model icon (it did in Chrome's fonts, not in the sandbox's)"
+    },
+    {
+     "js": "window.__f128.n360.gap",
+     "atLeast": 10,
+     "why": "DISCRIMINATING: nor at 360px"
+    },
+    {
+     "js": "Math.min(window.__f128.n360.rc,window.__f128.n360.mode,window.__f128.n360.model)",
+     "atLeast": 8,
+     "why": "DISCRIMINATING: the phone, mode and model menus are inside too"
+    },
+    {
+     "js": "window.__f128.wideShift",
+     "equals": "",
+     "why": "GUARD: with room, the popup is not moved off its chip"
+    }
+   ]
+  },
+  {
+   "note": "put the page back",
+   "setup": "(function(){const k=window.__f128.keep;document.body.style.width=k.w;const c=document.getElementById('modelChip');c.innerHTML=k.chip;c.title=k.title;onRemoteState({available:k.av});delete window.__f128;})();",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "background_tasks_changed",
+     "tasks": []
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.getElementById('bgChip').hidden",
+     "equals": true,
+     "why": "GUARD: restored"
+    }
+   ]
+  }
+ ]
+}

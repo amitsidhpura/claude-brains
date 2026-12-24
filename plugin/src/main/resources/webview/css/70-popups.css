@@ -1,6 +1,6 @@
 /* ---------- popups ---------- */
 .popup { position: absolute; z-index: 25; bottom: calc(100% + 1px); background: var(--user-bg); border: 1px solid var(--user-border);
-  border-radius: 12px; box-shadow: 0 12px 38px rgba(0,0,0,.55); display: none; overflow: hidden; min-width: 330px; }
+  border-radius: 12px; box-shadow: 0 12px 38px rgba(0,0,0,.55); display: none; overflow: hidden; min-width: min(330px, calc(100vw - 16px)); }
 .popup.show { display: block; }
 #modeMenu { right: 0; } #modelMenu { right: 0; } #slashMenu { left: 0; min-width: 0; max-width: 100%; }
 /* 7.13: the +N chip's menu — the pins that did not fit, same rows as the slash menu. */
