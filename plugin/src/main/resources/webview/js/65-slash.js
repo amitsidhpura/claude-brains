@@ -36,14 +36,16 @@
   //  · the mcp__ name prefix — MCP-server prompts (roster-named mcp__<server>__<prompt>)
   // Both classes are prompt expansions the CLI performs on an ordinary turn (verified live with
   // /dummy-cmd, 2026-08-15), which is exactly what "text" means here.
-  const CMD_NATIVE  = new Set(['btw']);   // handled in the IDE, never forwarded. /clear (and its
+  const CMD_NATIVE  = new Set(['btw', 'remote-control']);   // handled in the IDE, never forwarded. /clear (and its
   // /new, /reset aliases) removed 2026-08-29: the header's New-conversation button IS the panel's
   // /clear, so the typed form is refused like /model (checklist 7.6).
   // Commands the panel supplies ITSELF, shown only when the roster has no entry of that name.
   // The stdio roster carries no /btw (54 entries, CLI 2.1.251, measured 2026-08-29) — the TUI
   // registers it locally and so does VS Code (`registerAction({id:"slash-command-btw"…})`).
   // The hint makes it insert-not-run on click (cmdTakesArg), like every hinted command.
-  const CMD_LOCAL = [{ name: 'btw', description: 'Ask a quick side question without interrupting the conversation', argumentHint: '[question]' }];
+  const CMD_LOCAL = [{ name: 'btw', description: 'Ask a quick side question without interrupting the conversation', argumentHint: '[question]' },
+    // 8.12, also absent from the stdio roster (2.1.358). Offered only while the CLI says it can be (cmdKind).
+    { name: 'remote-control', description: 'Continue this conversation from your phone or claude.ai', aliases: ['rc'] }];
   // The IDE-development set (user-picked 2026-08-15, each smoke-verified headless: the CLI
   // accepts and expands every one as a turn — cxtify panel/docs/slash-commands.md for the grouping logic).
   const CMD_ALLOWED = new Set([
@@ -62,12 +64,14 @@
         return (slashCommands[i].name || n).toLowerCase();
       }
     }
+    // the panel's own aliases (/rc) yield to anything the roster calls by that name
+    if (remote.available && n === 'rc' && !slashCommands.some(function (c) { return (c.name || '').toLowerCase() === n; })) return 'remote-control';
     return n;
   }
   function cmdKind(name) {
     const n = canonicalCmd(name);
     // native/allowlist first: a project file named btw.md must not shadow the IDE's /btw
-    if (CMD_NATIVE.has(n)) return 'native';
+    if (CMD_NATIVE.has(n) && (n !== 'remote-control' || remote.available)) return 'native';
     if (CMD_ALLOWED.has(n)) return 'text';
     if (customCmds[n]) return 'text';              // project/user command file or skill
     if (n.indexOf('mcp__') === 0) return 'text';   // MCP prompt
@@ -99,7 +103,8 @@
     slashCommands.concat(CMD_LOCAL).forEach(function (c) {
       if (c.src || (c.name || '').indexOf('mcp__') === 0) return;
       taken.push((c.name || '').toLowerCase());
-      if (Array.isArray(c.aliases)) c.aliases.forEach(function (a) { taken.push(String(a).toLowerCase()); });
+      // not the panel's own aliases: /rc yields to a file of that name (canonicalCmd)
+      if (Array.isArray(c.aliases) && CMD_LOCAL.indexOf(c) === -1) c.aliases.forEach(function (a) { taken.push(String(a).toLowerCase()); });
     });
     bridge({ kind: 'saveCommand', text: text, taken: taken });
   }
@@ -254,6 +259,7 @@
       return;
     }
     noteCmdUsed(n);                                                // 7.12: a pin click is a use
+    if (n === 'remote-control') { toggleRemote(); return; }        // 8.12: the panel's own, never a prompt
     const text = '/' + n;
     if (busy) { queue.push({ text: text, images: [], selection: null }); renderQueue(); smoothToBottom(); return; }
     sendTurn(text, [], null);

@@ -162,6 +162,11 @@ class ClaudeCli(
             "--include-partial-messages",
             "--verbose",
             "--permission-prompt-tool", "stdio",
+            // 8.12: echo user messages back on stdout, which is the ONLY way a prompt sent from the
+            // phone or claude.ai reaches this side with its text (MEASURED 2026-12-24 on 2.1.358:
+            // without the flag just a `command_lifecycle` with its uuid). The panel's own prompts
+            // come back too, `isReplay:true` without an `origin`; the page draws only those with one.
+            "--replay-user-messages",
             // Expose the IDE bridge to the model. In stream-json mode the CLI never auto-connects
             // from CLAUDE_CODE_SSE_PORT (that discovery only runs in the interactive TUI), so the
             // server must be passed explicitly. Plain "ws" transport (the "ws-ide" type is filtered
@@ -596,6 +601,15 @@ class ClaudeCli(
             put("subtype", "side_question")
             put("question", question)
             if (history.isNotEmpty()) put("history", history)
+        }, onAnswer)
+
+    /** Host-initiated: open or close Remote Control (8.12); [RemoteControl] holds the shapes.
+     *  [name] is what the session is called in the user's claude.ai list; null lets the CLI pick. */
+    fun remoteControl(enabled: Boolean, name: String?, onAnswer: (response: JsonObject?, error: String?) -> Unit) =
+        sendControlRequest(buildJsonObject {
+            put("subtype", "remote_control")
+            put("enabled", enabled)
+            if (enabled && !name.isNullOrBlank()) put("name", name)
         }, onAnswer)
 
     private fun sendControlRequest(request: JsonObject, onResponse: ((JsonObject?, String?) -> Unit)? = null) {

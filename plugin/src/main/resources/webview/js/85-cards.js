@@ -255,7 +255,7 @@
     // Registered like a permission card so `__perm_cancelled` (the CLI's control_cancel_request,
     // 1.28) lapses it through the same arm; `answer` keeps the registry's shape.
     permCards[ev.id] = {
-      lapse: function () { delete permCards[ev.id]; settle('<span class="no-t">✗ Withdrawn — Claude stopped waiting</span>'); },
+      lapse: function () { delete permCards[ev.id]; settle(withdrawnHtml()); },
       answer: function (allow) { done(allow ? 'continue' : 'interrupt'); },
     };
     card.querySelector('.ok').onclick = function () { done('continue'); };
@@ -723,7 +723,7 @@
       const fbEl = card.querySelector('.plan-fb'); if (fbEl) fbEl.remove();
       if (isPlan) { hidePill(); finishComments(); }
       const sepEl = card.querySelector('.plan-sep'); if (sepEl) sepEl.remove();
-      card.querySelector('.card-b').innerHTML = '<span class="no-t">✗ Withdrawn — Claude stopped waiting</span>';
+      card.querySelector('.card-b').innerHTML = withdrawnHtml();
       awaitingUser = false;
     };
     permCards[ev.id] = { lapse: lapse, answer: function (allow, tweak) {

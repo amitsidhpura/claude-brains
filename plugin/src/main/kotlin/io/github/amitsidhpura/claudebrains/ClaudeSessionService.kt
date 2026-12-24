@@ -237,6 +237,7 @@ class ClaudeSessionService(private val project: Project) : Disposable {
     }
 
     private fun startCli(resumeSessionId: String?) {
+        remote.reset()   // before stop(), which answers every open request with an error
         runCatching { cli?.stop() }
         // a new process hears the whole note again; fast mode starts as the saved preference
         // (re-applied at every start) until the CLI's own fast_mode_state says otherwise
@@ -263,6 +264,8 @@ class ClaudeSessionService(private val project: Project) : Disposable {
                 // fail, the editor catching up with what the CLI just wrote to disk.
                 fileSync.onLine(line)
                 if (line.contains("\"fast_mode_state\"")) noteFastState(line)
+                if (line.contains("\"bridge_state\"")) noteBridgeState(line)
+                if (line.contains("\"effort_level\"")) noteRemoteEffort(line)
                 onEventCb?.invoke(line)
             },
             onPermission = { requestId, toolName, input, suggestions, reason ->
@@ -271,7 +274,7 @@ class ClaudeSessionService(private val project: Project) : Disposable {
                 onPermissionCb?.invoke(requestId, toolName, input.toString(), suggestions?.toString(), reason)
             },
             onInit = { commandsJson -> onInitCb?.invoke(commandsJson) },
-            onExit = { code -> onExitCb?.invoke(code) },
+            onExit = { code -> remote.reset(); onExitCb?.invoke(code) },
             // The CLI no longer waits on this ask (1.28): forget it here FIRST, so a click that
             // races the frame finds nothing pending (respondPermission returns false, sends nothing),
             // then let the panel retire the card.
@@ -642,6 +645,40 @@ class ClaudeSessionService(private val project: Project) : Disposable {
     }
 
     fun interrupt() = cli?.interrupt()
+
+    /** 8.12: the Remote Control link of the running CLI; off at every start, never saved. */
+    private val remote = RemoteControl { frame -> onEventCb?.invoke(frame.toString()) }
+    fun remoteFrame(): JsonObject = remote.frame()
+
+    /** 8.12: open or close Remote Control for this conversation. Only ever at the user's click or
+     *  command: from then on the conversation goes through claude.ai and takes prompts from there. */
+    fun setRemoteControl(on: Boolean) {
+        val c = cli
+        if (on) {
+            val token = remote.opening()
+            if (c == null) return remote.opened(token, null, "claude is not running")
+            c.remoteControl(true, currentTitle()) { r, err -> remote.opened(token, r, err) }
+        } else {
+            val token = remote.closing()
+            if (c == null) return remote.closed(token, null)
+            c.remoteControl(false, null) { _, err -> remote.closed(token, err) }
+        }
+    }
+
+    private fun noteBridgeState(line: String) {
+        val o = runCatching { Json.parseToJsonElement(line) as? JsonObject }.getOrNull() ?: return
+        fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
+        if (str("type") == "system" && str("subtype") == "bridge_state") remote.onBridgeState(o)
+    }
+
+    /** An effort picked on the phone (8.12): kept for the next page load, not saved. The page
+     *  follows the same frame by itself (followRemote). */
+    private fun noteRemoteEffort(line: String) {
+        val o = runCatching { Json.parseToJsonElement(line) as? JsonObject }.getOrNull() ?: return
+        if ((o["subtype"] as? JsonPrimitive)?.contentOrNull != "session_metadata") return
+        val lvl = ((o["metadata"] as? JsonObject)?.get("effort_level") as? JsonPrimitive)?.contentOrNull ?: return
+        shownEffort = lvl
+    }
 
     fun stopTask(taskId: String) = cli?.stopTask(taskId)
 

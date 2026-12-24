@@ -509,6 +509,7 @@ object SessionStore {
         var toolId: String? = null         // the tool_use id, so a replayed cut box can ask for its whole text (1.27)
         var images = mutableListOf<JsonObject>()
         var selection: io.github.amitsidhpura.claudebrains.RenderLimits.IdeSelection? = null // the editor selection that rode the prompt (6.6)
+        var remote: Boolean = false        // the prompt came through Remote Control (8.12)
         var questions: JsonElement? = null // AskUserQuestion input
         var answers: JsonElement? = null   // chosen answers (from toolUseResult)
         var plan: String? = null           // ExitPlanMode plan markdown
@@ -593,6 +594,7 @@ object SessionStore {
             questions?.let { put("questions", it) }
             answers?.let { put("answers", it) }
             if (images.isNotEmpty()) put("images", buildJsonArray { images.forEach { add(it) } })
+            if (remote) put("remote", true)
             selection?.let { s -> put("selection", buildJsonObject { put("path", s.path); put("start", s.start); put("end", s.end); if (s.file) put("file", true) }) }
         }
     }
@@ -988,6 +990,7 @@ object SessionStore {
                             val item = Item("user")
                             item.text = text ?: ""
                             item.selection = sel
+                            item.remote = fromRemote(obj)
                             item.ts = ts?.toEpochMilli()
                             // Attach everything here; the budget is applied afterwards walking
                             // from the NEWEST turn back (see trimAttachments) so the visible tail
@@ -1169,18 +1172,28 @@ object SessionStore {
                             // bubble it was — unless a real user record carries the same text
                             // (the queued-to-next-turn case), which renders itself. Non-prompt
                             // modes (task-notification etc.) are system machinery, never a bubble.
+                            // `prompt` is a list of blocks, or a plain string (2.1.358, SEEN
+                            // 2026-12-25 for a prompt from claude.ai sent while a command ran).
                             val att = obj["attachment"] as? JsonObject
                             if (att?.get("type")?.jsonPrimitive?.contentOrNull == "queued_command" &&
                                 att["commandMode"]?.jsonPrimitive?.contentOrNull == "prompt"
                             ) {
-                                val text = (att["prompt"] as? JsonArray)
+                                val prompt = att["prompt"]
+                                val text = ((prompt as? JsonPrimitive)?.contentOrNull ?: (prompt as? JsonArray)
                                     ?.mapNotNull { (it as? JsonObject)
                                         ?.takeIf { b -> b["type"]?.jsonPrimitive?.contentOrNull == "text" }
                                         ?.get("text")?.jsonPrimitive?.contentOrNull }
-                                    ?.joinToString("\n")?.trim()
+                                    ?.joinToString("\n"))?.trim()
                                 if (!text.isNullOrBlank() && text !in deliveredTexts) {
-                                    flushSummary()
-                                    out.add(Item("user").apply { this.text = text })
+                                    // 8.12: one from the phone is marked, and joins the running
+                                    // turn: one summary at its end, as live.
+                                    val remote = fromRemote(att)
+                                    if (!remote) flushSummary()
+                                    out.add(Item("user").apply {
+                                        this.text = text
+                                        this.remote = remote
+                                        if (remote) this.ts = ts?.toEpochMilli()
+                                    })
                                 }
                             }
                         }
@@ -1756,6 +1769,14 @@ object SessionStore {
         }
         return text
     }
+
+    /**
+     * 8.12: only a prompt from the phone or claude.ai carries `origin {kind:"human"}` (2.1.358,
+     * taped 2026-12-24; the panel's own and the terminal's have no origin) — on its user record, or
+     * on the queued_command attachment of one sent mid-turn. The live frame has the same key.
+     */
+    private fun fromRemote(o: JsonObject): Boolean =
+        ((o["origin"] as? JsonObject)?.get("kind") as? JsonPrimitive)?.contentOrNull == "human"
 
     /** Full user text (all text parts, newlines preserved) — skips tool_result-only messages. */
     /** Synthetic "ended, nobody stopped it" texts of CLI 2.1.330 — see the replay loop's user arm. */

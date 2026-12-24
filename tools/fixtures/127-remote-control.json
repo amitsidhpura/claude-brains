@@ -1,0 +1,552 @@
+{
+ "item": "8.12 — Remote Control: the link's states, prompts, answers, Stop and settings from the phone",
+ "branch": "js/66-remote.js; hooks in 60-composer (beginTurn), 65-slash, 70-events, 80-gauge (onResult), 85-cards, 50-blocks (tsLine)",
+ "provenance": "CLI frames (user with isReplay+origin as string and array, the panel's own echo, status permissionMode, session_metadata, the aborted result) are TAPED on 2.1.358, 2026-12-24, with a phone and claude.ai attached (_local/probe-remote-control/tape-2.jsonl), effort_level on 2026-12-25; ids replaced. `__remote`, `permission_request` and `__perm_cancelled` are OUR OWN Kotlin->page frames. 'failed' is inferred: no lost link was ever seen on the wire. Negative control: the page of 6525364.",
+ "steps": [
+  {
+   "note": "the CLI does not offer it: the command stays hidden and is refused",
+   "setup": "window.__f127={effort:efDots.findIndex(function(d){return d.classList.contains('cur')}),bridge:window.__bridge,out:[],remote:typeof remote==='undefined'?null:JSON.parse(JSON.stringify(remote)),model:currentModel,models:models,cmds:slashCommands,mode:currentMode,recent:JSON.parse(JSON.stringify(cmdRecent)),pins:cmdPins}; window.__bridge=function(s){window.__f127.out.push(JSON.parse(s));}; slashCommands=[]; ",
+   "frames": [
+    {
+     "type": "__remote",
+     "available": false
+    },
+    {
+     "type": "__remote",
+     "status": "off"
+    }
+   ],
+   "expect": [
+    {
+     "js": "cmdKind('remote-control')",
+     "equals": "tui",
+     "why": "GUARD: hidden while the CLI does not offer it"
+    },
+    {
+     "js": "(function(){const w=document.getElementById('rcWrap'); return !!w && getComputedStyle(w).display!=='none';})()",
+     "equals": false,
+     "why": "GUARD: no phone in the bar while the CLI does not offer it"
+    }
+   ]
+  },
+  {
+   "note": "offered: /rc is the panel's own command and never a prompt",
+   "setup": "",
+   "frames": [
+    {
+     "type": "__remote",
+     "available": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "cmdKind('remote-control')",
+     "equals": "native",
+     "why": "DISCRIMINATING: offered"
+    },
+    {
+     "js": "(function(){const w=document.getElementById('rcWrap'); return !!w && getComputedStyle(w).display!=='none';})()",
+     "equals": true,
+     "why": "DISCRIMINATING: the phone is in the bar while off (user's pick, 2026-12-25)"
+    },
+    {
+     "js": "(function(){const c=document.getElementById('rcChip'),b=document.getElementById('slashBtn'); return !!c && getComputedStyle(c).color===getComputedStyle(b).color;})()",
+     "equals": true,
+     "why": "DISCRIMINATING: off, it is grey like its neighbour"
+    },
+    {
+     "js": "(function(){const c=document.getElementById('rcChip'),o=window.__f127.out,n=o.length; if(!c)return 'none'; c.click(); const r=JSON.stringify(o.slice(n))+document.getElementById('rcMenu').classList.contains('show'); o.length=n; return r;})()",
+     "equals": "[{\"kind\":\"remote\",\"on\":\"true\"}]false",
+     "why": "DISCRIMINATING: off, a click turns it on and opens no menu"
+    },
+    {
+     "js": "canonicalCmd('rc')",
+     "equals": "remote-control",
+     "why": "DISCRIMINATING: the alias"
+    }
+   ]
+  },
+  {
+   "note": "/rc typed",
+   "setup": "window.__f127.out=[]; document.getElementById('input').value=\"/rc\"; submit();",
+   "expect": [
+    {
+     "js": "JSON.stringify(window.__f127.out[window.__f127.out.length-1]||null)",
+     "equals": "{\"kind\":\"remote\",\"on\":\"true\"}",
+     "why": "DISCRIMINATING: asks Kotlin to open the link"
+    },
+    {
+     "js": "document.querySelectorAll('#log .msg-user').length",
+     "equals": 0,
+     "why": "GUARD: no bubble, no turn"
+    }
+   ]
+  },
+  {
+   "note": "a project's own /rc command wins over the alias",
+   "setup": "slashCommands=[{name:'rc',description:'x',src:'project'}];",
+   "expect": [
+    {
+     "js": "canonicalCmd('rc')",
+     "equals": "rc",
+     "why": "GUARD: the roster's name stands"
+    }
+   ]
+  },
+  {
+   "note": "a pinned /remote-control toggles too",
+   "setup": "slashCommands=[]; window.__f127.out=[]; runPinned('remote-control');",
+   "expect": [
+    {
+     "js": "JSON.stringify(window.__f127.out[window.__f127.out.length-1]||null)",
+     "equals": "{\"kind\":\"remote\",\"on\":\"true\"}",
+     "why": "DISCRIMINATING: not sent as text"
+    }
+   ]
+  },
+  {
+   "note": "connecting",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "connecting"
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(){const w=document.getElementById('rcWrap'); return !!w && getComputedStyle(w).display!=='none';})()",
+     "equals": true,
+     "why": "DISCRIMINATING: the phone shows"
+    },
+    {
+     "js": "(document.getElementById('rcItems')||{textContent:'none'}).textContent",
+     "equals": "Cancel",
+     "why": "DISCRIMINATING: one way out"
+    }
+   ]
+  },
+  {
+   "note": "on, with its line and its menu",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "on",
+     "url": "https://claude.ai/code/session_TEST",
+     "say": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "!!document.getElementById('rcChip')&&document.getElementById('rcChip').classList.contains('rc-on')",
+     "equals": true,
+     "why": "DISCRIMINATING: the on state"
+    },
+    {
+     "js": "(function(){const c=document.getElementById('rcChip'),d=document.createElement('i'); d.style.color='var(--accent)'; document.body.appendChild(d); const r=!!c && getComputedStyle(c).color===getComputedStyle(d).color; d.remove(); return r;})()",
+     "equals": true,
+     "why": "DISCRIMINATING: orange (user's pick, 2026-12-25)"
+    },
+    {
+     "js": "(function(){const c=document.getElementById('rcChip'),o=window.__f127.out,n=o.length; if(!c)return 'none'; c.click(); const r=(o.length-n)+' '+document.getElementById('rcMenu').classList.contains('show'); closeMenus(); return r;})()",
+     "equals": "0 true",
+     "why": "GUARD: on, a click opens the menu and sends nothing"
+    },
+    {
+     "js": "(document.getElementById('rcChip')||{textContent:'none'}).textContent.trim()",
+     "equals": "",
+     "why": "DISCRIMINATING: icon only (user's pick)"
+    },
+    {
+     "js": "(document.getElementById('rcItems')||{textContent:'none'}).textContent",
+     "equals": "Open on claude.aiCopy linkTurn off",
+     "why": "DISCRIMINATING: the menu"
+    },
+    {
+     "js": "[].slice.call(document.querySelectorAll('#log .status')).map(function(x){return x.textContent}).join('|')",
+     "contains": "Remote Control is on",
+     "why": "DISCRIMINATING: the log says it"
+    }
+   ]
+  },
+  {
+   "note": "Open and Copy use the session's link",
+   "setup": "window.__f127.out=[]; ['open','copy'].forEach(function(a){const r=document.querySelector('#rcItems [data-act='+a+']'); if(r)r.click();});",
+   "expect": [
+    {
+     "js": "JSON.stringify(window.__f127.out)",
+     "equals": "[{\"kind\":\"browse\",\"url\":\"https://claude.ai/code/session_TEST\"},{\"kind\":\"copy\",\"text\":\"https://claude.ai/code/session_TEST\"}]",
+     "why": "DISCRIMINATING: both"
+    }
+   ]
+  },
+  {
+   "note": "the echo of a prompt sent HERE draws nothing",
+   "setup": "window.__f127.n=document.querySelectorAll('#log .msg-user').length;",
+   "frames": [
+    {
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Reply with exactly: panel two"
+       }
+      ]
+     },
+     "session_id": "t",
+     "parent_tool_use_id": null,
+     "uuid": "u-own",
+     "timestamp": "2026-12-24T19:56:50.675Z",
+     "isReplay": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#log .msg-user').length-window.__f127.n",
+     "equals": 0,
+     "why": "GUARD: no second bubble"
+    }
+   ]
+  },
+  {
+   "note": "a prompt from the phone: bubble, mark, busy",
+   "frames": [
+    {
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": "Create a file"
+     },
+     "session_id": "t",
+     "parent_tool_use_id": null,
+     "uuid": "u-1",
+     "timestamp": "2026-12-24T19:56:50.675Z",
+     "isReplay": true,
+     "origin": {
+      "kind": "human"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#log .msg-user').length-window.__f127.n",
+     "equals": 1,
+     "why": "DISCRIMINATING: drawn once"
+    },
+    {
+     "js": "(document.querySelector('#log .turn:last-child .ts')||{}).textContent",
+     "contains": "from Remote Control",
+     "why": "DISCRIMINATING: marked beside its time"
+    },
+    {
+     "js": "busy",
+     "equals": true,
+     "why": "DISCRIMINATING: the panel works"
+    },
+    {
+     "js": "lastUser&&lastUser.text",
+     "equals": "Create a file",
+     "why": "DISCRIMINATING: Retry knows it"
+    },
+    {
+     "js": "history.indexOf('Create a file')",
+     "equals": -1,
+     "why": "GUARD: not in the ↑ recall: it was not typed here"
+    }
+   ]
+  },
+  {
+   "note": "its permission card is answered on the phone",
+   "frames": [
+    {
+     "type": "permission_request",
+     "id": "perm-127",
+     "tool": "Bash",
+     "input": "{\"command\": \"ls\", \"description\": \"List\"}"
+    },
+    {
+     "type": "__perm_cancelled",
+     "id": "perm-127"
+    }
+   ],
+   "expect": [
+    {
+     "js": "(document.querySelector('#log .card .card-b')||{}).textContent",
+     "contains": "Settled on another device",
+     "why": "DISCRIMINATING: not 'Claude stopped waiting'"
+    },
+    {
+     "js": "!!document.querySelector('#log .card .card-b .und-t') && !document.querySelector('#log .card .card-b .no-t')",
+     "equals": true,
+     "why": "DISCRIMINATING: neutral, the panel is not told whether the phone allowed or refused"
+    },
+    {
+     "js": "busy && !!workingEl",
+     "equals": true,
+     "why": "DISCRIMINATING: Claude goes on after an answer on the phone, so the working line is back"
+    }
+   ]
+  },
+  {
+   "note": "a second prompt joins the running turn",
+   "setup": "window.__f127.ws=workStart;",
+   "frames": [
+    {
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "and another"
+       }
+      ]
+     },
+     "session_id": "t",
+     "parent_tool_use_id": null,
+     "uuid": "u-2",
+     "timestamp": "2026-12-24T19:56:50.675Z",
+     "isReplay": true,
+     "origin": {
+      "kind": "human"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#log .msg-user').length-window.__f127.n",
+     "equals": 2,
+     "why": "DISCRIMINATING: its own bubble"
+    },
+    {
+     "js": "workStart===window.__f127.ws && workStart>0",
+     "equals": true,
+     "why": "DISCRIMINATING: the running clock is kept"
+    },
+    {
+     "js": "document.querySelectorAll('#log .generating').length",
+     "equals": 1,
+     "why": "DISCRIMINATING: one working line"
+    }
+   ]
+  },
+  {
+   "note": "Stop pressed on the phone",
+   "frames": [
+    {
+     "type": "result",
+     "subtype": "error_during_execution",
+     "is_error": true,
+     "num_turns": 1,
+     "duration_ms": 900,
+     "result": null,
+     "terminal_reason": "aborted_streaming",
+     "stop_reason": null,
+     "usage": {
+      "output_tokens": 5
+     },
+     "errors": [
+      "[ede_diagnostic] result_type=user last_content_type=n/a stop_reason=null"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "js": "[].slice.call(document.querySelectorAll('#log .status')).map(function(x){return x.textContent}).join('|')",
+     "contains": "Stopped",
+     "why": "DISCRIMINATING: reads as a stop"
+    },
+    {
+     "js": "document.querySelectorAll('#log .error, #log .retry').length",
+     "equals": 0,
+     "why": "DISCRIMINATING: no error and no Retry"
+    },
+    {
+     "js": "busy",
+     "equals": false,
+     "why": "GUARD: idle"
+    },
+    {
+     "js": "stopping",
+     "equals": false,
+     "why": "GUARD: nothing left over"
+    }
+   ]
+  },
+  {
+   "note": "mode and model changed on the phone",
+   "setup": "window.__f127.out=[]; models=[{value:'default',displayName:'Default (recommended)',resolvedModel:'claude-opus-5-6'},{value:'opus',displayName:'Opus',resolvedModel:'claude-opus-5-6'},{value:'sonnet',displayName:'Sonnet',resolvedModel:'claude-sonnet-5-6'}]; showModel('default'); defaultResolvedFromCli=null;",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "status",
+     "status": null,
+     "permissionMode": "acceptEdits"
+    },
+    {
+     "type": "system",
+     "subtype": "session_metadata",
+     "metadata": {
+      "permission_mode": "acceptEdits"
+     }
+    },
+    {
+     "type": "system",
+     "subtype": "session_metadata",
+     "metadata": {
+      "model": "claude-sonnet-5-6"
+     }
+    },
+    {
+     "type": "system",
+     "subtype": "session_metadata",
+     "metadata": {
+      "effort_level": "max"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "js": "currentMode",
+     "equals": "acceptEdits",
+     "why": "GUARD: the mode follows"
+    },
+    {
+     "js": "currentModel",
+     "equals": "sonnet",
+     "why": "DISCRIMINATING: the model follows, by its roster row"
+    },
+    {
+     "js": "efDots.findIndex(function(d){return d.classList.contains('cur')})",
+     "equals": 4,
+     "why": "DISCRIMINATING: the effort follows (max, the last dot)"
+    },
+    {
+     "js": "window.__f127.out.filter(function(m){return m.kind==='model'||m.kind==='mode'||m.kind==='user'}).length",
+     "equals": 0,
+     "why": "GUARD: nothing sent back or saved"
+    }
+   ]
+  },
+  {
+   "note": "the default model by its full id changes nothing",
+   "setup": "showModel('default');",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "session_metadata",
+     "metadata": {
+      "model": "claude-opus-5-6"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "js": "currentModel",
+     "equals": "default",
+     "why": "GUARD: Default stays Default"
+    }
+   ]
+  },
+  {
+   "note": "the link is lost",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "failed",
+     "error": "the connection was lost",
+     "say": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "!!document.getElementById('rcChip')&&document.getElementById('rcChip').classList.contains('rc-failed')",
+     "equals": true,
+     "why": "DISCRIMINATING: red"
+    },
+    {
+     "js": "(document.getElementById('rcItems')||{textContent:'none'}).textContent",
+     "equals": "Try againDismiss",
+     "why": "DISCRIMINATING: the menu"
+    },
+    {
+     "js": "[].slice.call(document.querySelectorAll('#log .status')).map(function(x){return x.textContent}).join('|')",
+     "contains": "Remote Control failed: the connection was lost",
+     "why": "DISCRIMINATING: the reason"
+    }
+   ]
+  },
+  {
+   "note": "off: a model frame and a withdrawn card are as before",
+   "setup": "",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "off"
+    },
+    {
+     "type": "system",
+     "subtype": "session_metadata",
+     "metadata": {
+      "model": "claude-sonnet-5-6"
+     }
+    },
+    {
+     "type": "permission_request",
+     "id": "perm-127b",
+     "tool": "Bash",
+     "input": "{\"command\": \"ls\", \"description\": \"List\"}"
+    },
+    {
+     "type": "__perm_cancelled",
+     "id": "perm-127b"
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(){const w=document.getElementById('rcWrap'); return !!w && getComputedStyle(w).display!=='none';})()",
+     "equals": true,
+     "why": "DISCRIMINATING: the phone stays in the bar"
+    },
+    {
+     "js": "(function(){const c=document.getElementById('rcChip'),b=document.getElementById('slashBtn'); return !!c && getComputedStyle(c).color===getComputedStyle(b).color && document.getElementById('rcItems').textContent==='';})()",
+     "equals": true,
+     "why": "DISCRIMINATING: grey again, its menu empty"
+    },
+    {
+     "js": "currentModel",
+     "equals": "default",
+     "why": "GUARD: not followed"
+    },
+    {
+     "js": "[].slice.call(document.querySelectorAll('#log .card .card-b')).pop().textContent",
+     "contains": "Withdrawn",
+     "why": "GUARD: the old words"
+    }
+   ]
+  },
+  {
+   "note": "a resumed prompt from the phone is marked as live",
+   "setup": "renderTranscript([{role:'user',text:'from here',ts:1798142000000},{role:'user',text:'from the phone',ts:1798142100000,remote:true}],0);",
+   "expect": [
+    {
+     "js": "[].slice.call(document.querySelectorAll('#log .turn > .ts')).map(function(x){return /from Remote Control/.test(x.textContent)}).slice(-2).join()",
+     "equals": "false,true",
+     "why": "DISCRIMINATING: only the second"
+    }
+   ]
+  },
+  {
+   "note": "put the page back",
+   "setup": "(function(){const f=window.__f127; if(f.remote){remote=f.remote; renderRemote();} models=f.models; slashCommands=f.cmds; cmdRecent=f.recent; cmdPins=f.pins; if(f.model)showModel(f.model); currentMode=f.mode; syncModeUI(); if(f.effort>=0)setEffortUI(f.effort); setBusy(false); window.__bridge=f.bridge; delete window.__f127; renderPins();})();",
+   "expect": [
+    {
+     "js": "typeof window.__f127",
+     "equals": "undefined",
+     "why": "GUARD: restored"
+    }
+   ]
+  }
+ ]
+}

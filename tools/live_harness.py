@@ -119,6 +119,10 @@ def run(names, shots):
     # found and put it back at the end, whatever the fixtures did in between. Fixtures 36
     # (commands_changed) and 123 (__commands) replace it as well and leave it so.
     roster = panel.eval("JSON.stringify(slashCommands)")
+    # 8.12: /remote-control is in the menu only while the CLI offers it, so fixtures that count the
+    # menu's rows would depend on the account. Off for the run; fixture 127 turns it on for itself.
+    offered = panel.eval("typeof remote !== 'undefined' && remote.available")
+    panel.eval("window.onClaudeEvent(JSON.stringify({type:'__remote',available:false}))")
     try:
         for f in files:
             fx = json.loads(f.read_text(encoding="utf-8"))
@@ -148,6 +152,8 @@ def run(names, shots):
         panel.reset()
     finally:
         try:
+            if offered:
+                panel.eval("window.onClaudeEvent(JSON.stringify({type:'__remote',available:true}))")
             left = panel.eval(f"(function(){{var n=slashCommands.length;slashCommands=JSON.parse({json.dumps(roster)});renderPins();return n;}})()")
             print(f"\ncommand roster restored: {len(json.loads(roster))} commands (the fixtures left {left})")
         except Exception as e:  # a dead socket must not hide the run's own failure

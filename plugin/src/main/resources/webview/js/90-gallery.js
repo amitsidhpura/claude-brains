@@ -376,7 +376,10 @@
           { label: 'Ship it', description: 'Deploy with the next release.' },
           { label: 'Hold', description: 'Wait for approval.' } ] }],
         answers: { 'Ship the new rate now?': 'Ship it' } },
+      { role: 'user', text: 'And run the tests.', ts: Date.now(), remote: true },   // 8.12: sent from the phone
+      { role: 'assistant', text: 'All tests pass.' },
     ]);
+    onRemoteState({ status: 'on', url: 'https://claude.ai/code' });   // 8.12: the phone in the bar, its menu by tg('rcMenu')
 
     // Export popup (15.4), left READY so tg('exportMenu') shows the rows live with the CLI's file
     // name and the character count — the text is the measured 2.1.296 shape (the TUI's ❯ / ● glyphs).

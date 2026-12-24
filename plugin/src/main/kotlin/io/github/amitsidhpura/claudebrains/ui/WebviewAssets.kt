@@ -36,6 +36,7 @@ object WebviewAssets {
         "55-replay.js",        // transcript replay: replay* builders, renderTranscript, earlier-chunks
         "60-composer.js",      // attachments, queue, send/stop/retry, auto-grow
         "65-slash.js",         // slash menu + @-mentions, JCEF Delete-key workaround
+        "66-remote.js",        // Remote Control (8.12): chip, menu, prompts from the phone
         "67-side.js",          // side question panel (/btw): off-thread answers, never in the log
         "68-bookmarks.js",     // bookmarks card (8.15): uuid-keyed, texts from the transcript
         "69-quote.js",         // Quote / Ask on text selected in a reply (6.10)

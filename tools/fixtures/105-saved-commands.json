@@ -45,7 +45,7 @@
     },
     {
      "js": "(function(){ var m = window.__tape105.filter(function(x){ return x.kind === 'saveCommand'; })[0]; return m ? m.taken.slice().sort().join(',') : 'no request'; })()",
-     "equals": "btw,code-review,compact,review",
+     "equals": "btw,code-review,compact,remote-control,review",
      "why": "built-ins, their aliases and the panel's own /btw — not the custom /mine"
     },
     {

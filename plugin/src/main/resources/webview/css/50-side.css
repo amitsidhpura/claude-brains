@@ -183,7 +183,8 @@
 .compact .compact-sum.fold { --fold-fade: var(--code-bg); --fold-pad: 18px; --fold-bpad: 9px; }
 .ok-t { color: var(--green); font-size: var(--fs-base); }
 .no-t { color: var(--red); font-size: var(--fs-base); }
-/* a replayed plan card that was never decided — neutral, neither verdict color */
+/* a replayed plan card that was never decided, and a card answered on another device (8.12) —
+   neutral, neither verdict color */
 .und-t { color: var(--muted); font-size: var(--fs-base); }
 /* granted rules on a resolved card: one chip per rule, so compound-command rules stay separable */
 .ok-t code { display: inline-block; margin: 1px 2px; padding: 0 6px; border-radius: 3px;

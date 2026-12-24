@@ -45,6 +45,7 @@
    .turn-body the flex gap is cancelled the way .io/.diff cancel it in css/35-attached.css
    (calc(attach - block) — flex margins never collapse, so margin + gap is the distance). */
 .ts { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
+.ts-rc svg { width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px; color: var(--accent); }   /* 8.12: the bar icon's colour */
 .turn > .ts + .msg-user { margin-top: var(--attach-gap); }
 .turn-body > .ts + .blk { margin-top: calc(var(--attach-gap) - var(--block-gap)); }
 

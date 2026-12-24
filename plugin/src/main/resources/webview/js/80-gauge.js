@@ -317,6 +317,9 @@
     // result in the subagent case.
     if (!ev.is_error && pendingBgTasks > 0) return;
     const handoff = turnHandoff; turnHandoff = null;
+    // 8.12: Stop pressed on the phone ends the turn like Stop here (MEASURED 2026-12-24: is_error,
+    // terminal_reason aborted_streaming) — without this it read as an error with a Retry line.
+    if (remoteOn() && /^aborted_/.test(ev.terminal_reason || '')) stopping = true;
     // Total request wall-clock (workStart persists across suspends since we don't setBusy(false)
     // on the intermediate results); reqTokens is summed across every turn in the request.
     const durMs = workStart ? Date.now() - workStart : (typeof ev.duration_ms === 'number' ? ev.duration_ms : 0);

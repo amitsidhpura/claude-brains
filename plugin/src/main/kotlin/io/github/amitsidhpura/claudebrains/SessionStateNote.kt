@@ -41,8 +41,11 @@ object SessionStateNote {
     val THRESHOLDS = listOf(50, 75, 90)
     fun bucket(percent: Int): Int = THRESHOLDS.count { percent >= it }
 
-    private const val OPEN = "<session_state>"
-    private const val CLOSE = "</session_state>"
+    // The outer tag is for Remote Control (8.12): claude.ai and the phone app show a prompt as it
+    // was sent, and hide only the tags they know. SEEN 2026-12-25: a bare <session_state> stood in
+    // the bubble there, inside <system-reminder> it does not.
+    private const val OPEN = "<system-reminder><session_state>"
+    private const val CLOSE = "</session_state></system-reminder>"
     private const val WHO = "Added by the chat client, not typed by the user."
 
     fun snapshot(settings: JsonObject?, usage: JsonObject?, fastState: String?): Snapshot {
@@ -101,7 +104,9 @@ object SessionStateNote {
     /** The prompt with the note after it (after a selection tag too: the note is always last). */
     fun append(prompt: String, tag: String): String = if (prompt.isBlank()) tag else prompt + "\n\n" + tag
 
-    private val NOTE_RE = Regex("""(?:\n\n)?<session_state>[\s\S]*?</session_state>\s*$""")
+    // Both shapes: transcripts written up to 0.22.1 hold the note without the outer tag.
+    private val NOTE_RE = Regex(
+        """(?:\n\n)?(?:<system-reminder>)?<session_state>[\s\S]*?</session_state>(?:</system-reminder>)?\s*$""")
 
     /** (text without the note, whether one was there) — for replay and titles. */
     fun split(text: String?): Pair<String?, Boolean> {

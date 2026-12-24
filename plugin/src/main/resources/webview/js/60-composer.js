@@ -277,7 +277,8 @@
   // sel (6.6): the editor selection that rode the prompt — the composer's object live, the
   // item's {path,start,end} on replay (SessionStore parses the tag back out). Drawn as the first
   // chip of the bubble's row, the same pill the composer showed, minus the ×.
-  function addUserMessage(text, imgs, ts, sel) {
+  // remote (8.12): the prompt came from the phone or claude.ai — said beside its time.
+  function addUserMessage(text, imgs, ts, sel, remote) {
     const turnEl = newTurn();
     const d = document.createElement('div');
     d.className = 'msg-user';
@@ -316,7 +317,7 @@
     if (ts != null && !isNaN(+ts)) {
       const k = dayKey(ts);
       if (k) turnEl.dataset.day = k;
-      turnEl.prepend(tsLine(ts));     // above the bubble: [.ts, .msg-user, .turn-body]
+      turnEl.prepend(tsLine(ts, remote));     // above the bubble: [.ts, .msg-user, .turn-body]
     }
     return d;
   }
@@ -421,22 +422,7 @@
   // auto: the panel's own continue message after a model-switch handoff — not a typed prompt, so
   // it stays out of the ↑/↓ history and does not reset the count of switches in a row.
   function sendTurn(t, imgs, sel, auto) {
-    pendingPlanMode = null;   // a parked plan-row mode switch dies with its turn
-    handoffPending = null; turnHandoff = null;   // any new turn ends a handoff still waiting
-    if (!auto) handoffRun = 0;
-    const bubble = addUserMessage(t, imgs, Date.now(), sel);
-    daySepBefore(bubble.parentNode);   // 1.30: a date line when the day changed since the last turn
-    turnStamped = false;               // the reply's first text block gets its own stamp
-    lastUser = { text: t, images: imgs, selection: sel || null };
-    if (!auto && t && history[history.length - 1] !== t) history.push(t); // record for ↑/↓ recall
-    histIdx = history.length; histDraft = '';
-    turnTokens = 0; msgTokens = 0; reqTokens = 0; pendingBgTasks = 0; reqSeed = null; retrySeen = null;
-    msgStreamed = false;   // this turn's answer must prove its own streaming (or render whole)
-    // The roster is deliberately NOT reset here. A background shell outlives the turn that started
-    // it — that is what run_in_background means — so wiping it on every message hid work that was
-    // still running, and nothing re-advertised it: the CLI emits this level signal only when
-    // membership CHANGES, so the roster stayed wrong until the next start/exit. The reset belongs
-    // to the CLI process lifetime instead (clearLogUI); see the schema quote there.
+    beginTurn(t, imgs, sel, false, auto);
     const frame = { kind: 'user', text: t, images: imgs.map(function (p) { return { kind: p.kind, media_type: p.media_type, data: p.data, name: p.name }; }) };
     if (sel && sel.path) {
       frame.selection = { path: sel.path, start: sel.start, end: sel.end, text: sel.text || '' };
@@ -446,6 +432,26 @@
     stopping = false;
     setBusy(true);
     smoothToBottom();
+  }
+  // The page's half of a new turn: the bubble and the per-turn state. Shared by a prompt sent here
+  // and one that came through Remote Control (8.12, onRemotePrompt), which is sent already.
+  function beginTurn(t, imgs, sel, remote, auto) {
+    pendingPlanMode = null;   // a parked plan-row mode switch dies with its turn
+    handoffPending = null; turnHandoff = null;   // any new turn ends a handoff still waiting
+    if (!auto) handoffRun = 0;
+    const bubble = addUserMessage(t, imgs, Date.now(), sel, remote);
+    daySepBefore(bubble.parentNode);   // 1.30: a date line when the day changed since the last turn
+    turnStamped = false;               // the reply's first text block gets its own stamp
+    lastUser = { text: t, images: imgs, selection: sel || null };
+    if (!auto && !remote && t && history[history.length - 1] !== t) history.push(t); // record for ↑/↓ recall
+    histIdx = history.length; histDraft = '';
+    turnTokens = 0; msgTokens = 0; reqTokens = 0; pendingBgTasks = 0; reqSeed = null; retrySeen = null;
+    msgStreamed = false;   // this turn's answer must prove its own streaming (or render whole)
+    // The roster is deliberately NOT reset here. A background shell outlives the turn that started
+    // it — that is what run_in_background means — so wiping it on every message hid work that was
+    // still running, and nothing re-advertised it: the CLI emits this level signal only when
+    // membership CHANGES, so the roster stayed wrong until the next start/exit. The reset belongs
+    // to the CLI process lifetime instead (clearLogUI); see the schema quote there.
   }
 
   // 6.5: mentions arriving from the IDE (Project-view / editor context menu → MentionAction.kt →
@@ -548,6 +554,7 @@
       if (name !== sc[1].toLowerCase()) t = '/' + name + (sc[2] != null ? ' ' + sc[2] : '');
       if (cmdKind(name) !== 'tui') noteCmdUsed(name);   // 7.12: a refused command is not a use
       if (name === 'btw') { clearComposer(); sideOpen(sc[2] || ''); return; }             // side question (8.11)
+      if (name === 'remote-control' && cmdKind(name) === 'native') { clearComposer(); toggleRemote(); return; }   // 8.12
       if (cmdKind(name) === 'tui') {
         clearComposer();
         statusLine("'/" + name + "' isn't available in the IDE.", SVG_ALERT, 'status err');

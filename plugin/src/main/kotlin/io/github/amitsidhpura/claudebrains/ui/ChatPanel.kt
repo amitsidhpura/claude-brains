@@ -339,6 +339,7 @@ class ChatPanel(private val project: Project, parent: Disposable) {
             "trust" -> session.trustFolder()
             "customModels" -> msg["json"]?.jsonPrimitive?.content?.let { session.setCustomModels(it) }
             "stop" -> session.interrupt()
+            "remote" -> session.setRemoteControl(msg["on"]?.jsonPrimitive?.content == "true")   // 8.12
             // ✕ on a background-task roster row (11.3): kill that one task, not the turn.
             "stopTask" -> msg["id"]?.jsonPrimitive?.content?.let { session.stopTask(it) }
             // A roster row's output pane asked for the task's captured output (11.7). The answer
@@ -1063,6 +1064,11 @@ class ChatPanel(private val project: Project, parent: Disposable) {
         runCatching { meta["current_permission_mode"]?.jsonPrimitive?.content }.getOrNull()?.let { m ->
             pushFrame(buildJsonObject { put("type", "__mode"); put("mode", m) })
         }
+        // 8.12: whether Remote Control can be offered at all (2.1.251+); absent on an older CLI = no.
+        pushFrame(buildJsonObject {
+            put("type", "__remote")
+            put("available", runCatching { meta["remote_control_available"]?.jsonPrimitive?.booleanOrNull }.getOrNull() == true)
+        })
         // Fast-mode truth rides the same payload (fast_mode_state / fast_mode_disabled_reason);
         // forward it with the persisted preference so the footer switch reflects the CLI, and the
         // pref covers the gap when the state is absent. Replayed on every load via seedUi.
@@ -1115,6 +1121,8 @@ class ChatPanel(private val project: Project, parent: Disposable) {
         lastCommandsChanged?.let { pushEvent(it) }   // after the seed: it REPLACES the init roster
         pushFrame(buildJsonObject { put("type", "__cmdRecent"); put("recent", json.parseToJsonElement(session.commandRecents())) })   // 7.12
         pushFrame(buildJsonObject { put("type", "__cmdPins"); put("pins", json.parseToJsonElement(session.commandPins())) })   // 7.13
+
+        pushFrame(session.remoteFrame())   // 8.12: a link that is open survives a page reload
 
         lastTitle = null; titleProbed = false
         pushTitle(session.currentSessionId())

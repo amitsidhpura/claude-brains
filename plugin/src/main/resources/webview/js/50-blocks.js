@@ -1061,10 +1061,12 @@
   // A small muted h:mm line. Above the prompt bubble it is a .turn child before .msg-user (outside
   // the containment; it scrolls away as the bubble pins); above the first text block of a turn it
   // is a .turn-body child. Returned unmounted — the caller places it.
-  function tsLine(ts) {
+  function tsLine(ts, remote) {
     const d = document.createElement('div');
     d.className = 'ts';
     d.textContent = fmtClock(new Date(ts));
+    // 8.12: where the prompt came from, when it was not typed in this panel
+    if (remote) d.insertAdjacentHTML('beforeend', ' · <span class="ts-rc">' + SVG_PHONE + 'from Remote Control</span>');
     return d;
   }
   // local calendar day of an instant, the turn's data-day — what the date lines compare

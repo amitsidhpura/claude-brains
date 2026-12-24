@@ -24,10 +24,10 @@ class SessionStateNoteTest {
 
     @Test fun `the note names the model, effort, fast mode and every limit`() {
         val tag = SessionStateNote.tag(SessionStateNote.snapshot(settings, usage(1, 59, 100, false), "off"))!!
-        assertEquals("<session_state>Now on: model claude-opus-5-5, effort medium, fast mode off.\n" +
+        assertEquals("<system-reminder><session_state>Now on: model claude-opus-5-5, effort medium, fast mode off.\n" +
             "Plan usage: 5-hour limit 1% used, resets 2026-11-25 19:19 UTC; weekly limit 59% used, resets 2026-11-27 22:59 UTC; " +
             "Fable weekly limit 100% used, resets 2026-11-27 22:59 UTC — used up; usage credits are off.\n" +
-            "Added by the chat client, not typed by the user.</session_state>", tag)
+            "Added by the chat client, not typed by the user.</session_state></system-reminder>", tag)
         assertTrue(SessionStateNote.tag(SessionStateNote.snapshot(settings, usage(1, 59, 100, true), "on"))!!
             .contains("used up; further use bills usage credits"))
     }
@@ -53,6 +53,10 @@ class SessionStateNoteTest {
         val (body, had) = SessionStateNote.split(sent)
         assertTrue(had); assertEquals(withSel, body)
         assertEquals("a.kt", RenderLimits.splitIdeSelection(body).second?.path)
+        val old = tag.removePrefix("<system-reminder>").removeSuffix("</system-reminder>")
+        assertTrue(old.startsWith("<session_state>") && old.endsWith("</session_state>"))
+        assertEquals(withSel to true, SessionStateNote.split(SessionStateNote.append(withSel, old)),
+            "transcripts written up to 0.22.1 hold the note without the outer tag")
         val (plain, none) = SessionStateNote.split("just text")
         assertFalse(none); assertEquals("just text", plain)
         assertEquals("", SessionStateNote.split(SessionStateNote.append("", tag)).first, "a tag-only message (images alone) is empty text")

@@ -185,6 +185,14 @@
 .bg-row.stopping .bg-x { cursor: default; color: var(--muted); }
 #inputbar .icon-btn { color: var(--user-muted); }
 #inputbar .icon-btn:hover { color: var(--fg); }
+/* 8.12 Remote Control: icon only (user's pick, 2026-12-24), so the colour is the state — orange
+   while the phone can reach this conversation (user's pick, 2026-12-25), red when the link failed,
+   pulsing while it opens, plain like its neighbours when off. The
+   [hidden] is the #queue trap again: .menu-anchor's inline-flex beats the UA rule. */
+#rcWrap[hidden] { display: none; }
+#inputbar .icon-btn.rc-on { color: var(--accent); }
+#inputbar .icon-btn.rc-failed { color: var(--red); }
+#inputbar .icon-btn.rc-connecting { animation: bg-pulse var(--pulse-period) ease-in-out infinite; }
 #send { background: var(--mode-accent); color: var(--mode-fg); border: 0; border-radius: var(--radius); padding: 4px 0; width: 30px;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 #inputbar svg { width: 18px; height: 18px; }

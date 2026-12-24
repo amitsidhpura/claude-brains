@@ -154,6 +154,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tool-line.run::before, .think-live::before { animation: none; }
   .bg::before { animation: none; }
+  #inputbar .icon-btn.rc-connecting { animation: none; }
   .think-live .shimmer, .generating .verb { animation: none; color: var(--muted); }
 }
 .tool-line b { color: var(--fg); font-weight: 600; }

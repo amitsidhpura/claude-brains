@@ -493,6 +493,7 @@
       // interleave into the main transcript undistinguished.
       case 'user':
         if (ev.parent_tool_use_id) return;
+        if (isRemotePrompt(ev)) return onRemotePrompt(ev);   // 8.12
         return onUserEvent(ev);
       case 'result':             return onResult(ev);
       // Backlog #2: only a scheduler fire is drawn. Every other state of this frame (queued,
@@ -551,6 +552,7 @@
       }
       case 'system':
         if (typeof ev.permissionMode === 'string') applyCliMode(ev.permissionMode);
+        if (ev.subtype === 'session_metadata') return followRemote(ev.metadata || {});   // 8.12
         if (ev.subtype === 'init') {
           // The cwd the CLI is actually resolving paths against — the same value ChatPanel pushed
           // as __project, but from the authority. Only ever arrives at the first turn.
@@ -773,11 +775,15 @@
       // AskUserQuestion card is the one kind not in permCards — it settles through resolveAsk.
       case '__perm_cancelled': {
         if (activeAsk && activeAsk.ev && activeAsk.ev.id === ev.id) {
-          resolveAsk(activeAsk.card, '<span class="no-t">✗ Withdrawn — Claude stopped waiting</span>');
-          return;
+          resolveAsk(activeAsk.card, withdrawnHtml());
+        } else {
+          const c = permCards[ev.id];
+          if (!c) return;
+          c.lapse();
         }
-        const c = permCards[ev.id];
-        if (c) c.lapse();
+        // 8.12: answered on the phone, so Claude goes on, as after an answer given here. A Stop
+        // there sends its result next, and that takes the line away again.
+        if (busy && settledElsewhere()) showWorking();
         return;
       }
       // A usage limit was hit or is close. No terminal to check — the terminal is not running this
@@ -817,6 +823,7 @@
       case '__transcript_more':  return renderEarlier(ev.items || [], ev.more || 0);
       case '__clear':            sideReset(); bmReset(); return clearLogUI();
       case '__bookmarks':        return bmSet(ev.bookmarks || []);   // the store's list, texts read from the transcript (8.15)
+      case '__remote':           return onRemoteState(ev);   // Remote Control's state (8.12)
       case '__side':             return sideAnswer(ev);   // side-question answer (8.11)
       case '__export':           return exportAnswer(ev); // the CLI's /export text for the header popup (15.4)
       case '__taskOutput': {     // a roster pane's poll answered (11.7); keyed by task_id
