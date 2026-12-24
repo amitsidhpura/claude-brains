@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.22.1"
+version = "0.23.0"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,15 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.23.0</b>
+            <ul>
+              <li>Remote Control: carry a panel conversation on from your phone or claude.ai — click
+                  the phone icon in the message box, or type /remote-control</li>
+              <li>Prompts sent from there appear in the panel marked "from Remote Control", also when
+                  you resume the conversation</li>
+              <li>Permission and question cards can be answered on either side, and the panel follows
+                  Stop and a change of mode, model or effort made there</li>
+            </ul>
             <b>0.22.1</b>
             <ul>
               <li>Auto-scroll: a small scroll up now holds while a reply is streaming, and the
@@ -122,12 +131,6 @@ val changeNotesHtml = """
                   and skills; the full text is in the tooltip</li>
               <li>The permission mode that accepts file edits is now called "Accept edits", as in
                   Claude Code itself — it used to be "Edit automatically"</li>
-            </ul>
-            <b>0.21.2</b>
-            <ul>
-              <li>Model switch: Claude changes the model, effort level or fast mode only when you
-                  ask for it, or when a model-selection guide in its context says to — it used to
-                  switch on its own judgement in every conversation</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
