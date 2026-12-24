@@ -2,11 +2,10 @@
 """Compose the Marketplace screenshots (design/marketplace/*.png) from the REAL renderer.
 
 Each frame is 1200x760 CSS px at device scale 2 (2400x1520): a headline, a sub-line, and two
-420px panels side by side (394 until 2026-10-28, when the 'Default (Opus 5.5)' chip wrapped
-beside the gauge). A panel is the spliced chat.html (chat.html + webview/css/*.css +
-window.LIMITS + webview/js/*.js, both in manifest order — exactly what WebviewAssets/loadUi
-build for the IDE) loaded
-in an iframe and driven by a scene script through the same builders and frames the live panel
+450px panels side by side (420 until 2026-12-25, when the Remote Control phone joined the bar:
+the model chip was cut beside the gauge and the background-task popup left the panel). A panel
+is the spliced chat.html (chat.html + webview/css/*.css + window.LIMITS + webview/js/*.js, both
+in manifest order — exactly what WebviewAssets/loadUi build for the IDE) loaded in an iframe and driven by a scene script through the same builders and frames the live panel
 uses (`renderPermission`, `todoList`, `onClaudeEvent`, …), so a screenshot cannot show a state
 the plugin does not produce.
 
@@ -27,7 +26,7 @@ SCRATCH = pathlib.Path(os.environ.get("SCRATCH", "/tmp/claude-brains-shots"))
 CHROME = os.environ.get("CHROME", "google-chrome")
 
 W, H = 1200, 760          # CSS px; captured at scale 2
-PANEL_W, PANEL_H = 420, 600
+PANEL_W, PANEL_H = 450, 600
 
 
 def kotlin_list(name: str) -> list:
@@ -96,14 +95,16 @@ def panel_html() -> str:
 
 COMMON = r"""
 window.onClaudeEvent(JSON.stringify({type:'__project', root:'/home/you/shop'}));
-// four of the roster's rows as CLI 2.1.330 sends them (taped 2026-11-22; the Opus 5.5 row and
-// the nine pinned older versions are left out so the menu fits the panel). supportsThinkingOff:false locks the Thinking switch (9.10)
+// four of the roster's rows as CLI 2.1.358 sends them (taped 2026-12-24; the Opus 5.6 row and
+// the ten older versions are left out so the menu fits the panel). supportsThinkingOff:false locks the Thinking switch (9.10)
 window.onClaudeEvent(JSON.stringify({type:'__models', selected:'default', items:[
-  {value:'default', resolvedModel:'claude-opus-5-5', displayName:'Default (recommended)', description:'Opus 5.5 · Best for everyday, complex tasks', supportsEffort:true, supportsFastMode:true, supportsThinkingOff:false},
+  {value:'default', resolvedModel:'claude-opus-5-6', displayName:'Default (recommended)', description:'Opus 5.6 · For complex work and everyday tasks', supportsEffort:true, supportsThinkingOff:false},
   {value:'fable', resolvedModel:'claude-fable-5-2', displayName:'Fable 5.2', description:'For your toughest challenges', supportsEffort:true, supportsFastMode:true, supportsThinkingOff:false},
-  {value:'sonnet', resolvedModel:'claude-sonnet-5-5', displayName:'Sonnet 5.5', description:'Most efficient for simpler tasks', supportsEffort:true, supportsThinkingOff:false},
+  {value:'sonnet', resolvedModel:'claude-sonnet-5-6', displayName:'Sonnet 5.6', description:'Most efficient for simpler tasks', supportsEffort:true, supportsThinkingOff:false},
   {value:'haiku', resolvedModel:'claude-haiku-5-5', displayName:'Haiku 5.5', description:'Fastest for quick answers', supportsEffort:true, supportsThinkingOff:false}]}));
 window.onClaudeEvent(JSON.stringify({type:'__mode', mode:'default'}));
+// 8.12: the CLI offers Remote Control, so the phone is in the bar
+window.onClaudeEvent(JSON.stringify({type:'__remote', available:true, status:'off'}));
 window.onClaudeEvent(JSON.stringify({type:'__commands', items:[
   {name:'compact', description:'Free up context by summarizing the conversation so far', argumentHint:'<optional custom summarization instructions>'},
   {name:'context', description:'Show current context usage'},
@@ -262,6 +263,7 @@ user('Rate-limit /api/search to 60 requests per minute.');
 md('Done — the limiter is in and the tests pass.');
 done(41000, 1200);
 idle(); clampPopups();
+showModel('fable');   // Opus 5.6 has no fast mode: a model that has all three controls
 tg('modelMenu');
 """
 
@@ -395,6 +397,35 @@ done(8000, 190);
 idle(); setContext(23000);
 """
 
+# 8.12 Remote Control: turned on in the panel, then carried on from the phone. The states come in by
+# their real frames; the prompt goes through the real builder, for the fixed 10:42 stamp.
+S11_COMMON = COMMON + r"""
+window.onClaudeEvent(JSON.stringify({type:'__title', text:'Orders migration'}));
+function remoteState(say){ window.onClaudeEvent(JSON.stringify({type:'__remote', status:'on', url:'https://claude.ai/code', say:say})); }
+"""
+
+S11_LEFT = S11_COMMON + r"""
+user('Add an index for the orders report and run the full suite.');
+tool('Read', '/home/you/shop/db/schema.sql', true);
+tool('Edit', '/home/you/shop/db/migrations/042_orders_index.sql', true);
+remoteState(true);
+{ const tr = track(toolLine('Bash')); tr.classList.add('run'); tr.querySelector('.t-desc').textContent = 'npm test — running the suite'; }
+working('Testing…', '48s', '530');
+tg('rcMenu');
+"""
+
+S11_RIGHT = S11_COMMON + r"""
+remoteState(false);
+addUserMessage('Tests are green? Then commit it and push the branch.', [], at(10, 58), null, true);
+tool('Bash', 'Commit and push the branch').after(ioBox([['IN','git commit -am "Orders index" && git push']]));
+setBusy(true);
+renderPermission({ tool:'Bash', id:'rc-1', input: JSON.stringify({ command:'git commit -am "Orders index" && git push', description:'Commit and push the branch' }) });
+window.onClaudeEvent(JSON.stringify({type:'__perm_cancelled', id:'rc-1'}));
+md('Committed and pushed — **214 tests** pass.');
+done(19000, 310);
+idle();
+"""
+
 SCENES = [
     ("01-conversation", "Claude Code, native in your IDE",
      "The official claude CLI streaming into a JetBrains tool window — thinking, tools, todos, sub-agents, live progress.",
@@ -426,6 +457,9 @@ SCENES = [
     ("10-live-output-math", "See it as it happens",
      "A running command shows what it has printed so far; math in a reply is drawn as formulas.",
      [S10_LEFT, S10_RIGHT]),
+    ("11-remote-control", "Carry on from your phone",
+     "Turn on Remote Control and the conversation opens on claude.ai too: send prompts and answer cards from there.",
+     [S11_LEFT, S11_RIGHT]),
 ]
 
 
@@ -438,7 +472,7 @@ p{{position:absolute;left:84px;top:88px;margin:0;font-size:17px;color:#9aa0a9}}
 .panel{{position:absolute;top:139px;width:{PW}px;height:{PH}px;border:1px solid #2c2f34;border-radius:8px;
   overflow:hidden;background:#1a1a1a}}
 .panel iframe{{border:0;width:{PW}px;height:{PH}px;display:block}}
-#l{{left:167px}} #r{{left:613px}}
+#l{{left:137px}} #r{{left:613px}}
 </style></head><body>
 <h1>{title}</h1><p>{sub}</p>
 <div class="panel" id="l"><iframe src="panel.html"></iframe></div>
