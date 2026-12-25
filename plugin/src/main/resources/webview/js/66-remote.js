@@ -32,6 +32,7 @@
     rcWrap.hidden = s === 'off' && !remote.available;
     rcChip.className = 'icon-btn rc-' + s;
     rcChip.title = RC_WORDS[s] || '';
+    fitBar();
     if (s === 'off') { menuEl('rcMenu').classList.remove('show'); rcItems.textContent = ''; return; }
     rcTitle.textContent = RC_WORDS[s] + (s === 'failed' && remote.error ? ': ' + remote.error : '');
     const row = function (act, icon, text) {

@@ -68,7 +68,7 @@
    * as `<rect x=3 width=18>`. `pathLength="100"` redefines the circumference as 100 units, so the
    * dash array in css/60-composer.css is literally the percentage — no 2*pi*r constant to keep in step.
    *
-   * Built ONCE and kept: the chip is now [ring, text node], so the `textContent = pct + '%'` this
+   * Built ONCE and kept: the chip is now [ring, span with a text node], so the `textContent = pct + '%'` this
    * function used to do would delete the <svg> on the first update and never bring it back.
    */
   const CTX_RING = '<svg class="ctx-ring" viewBox="0 0 24 24" aria-hidden="true">' +
@@ -79,7 +79,8 @@
     if (ctxNum && ctxNum.isConnected) return ctxNum;
     ctxChip.classList.add('gauge');
     ctxChip.innerHTML = CTX_RING;
-    ctxNum = ctxChip.appendChild(document.createTextNode(''));
+    const l = document.createElement('span'); l.className = 'ctx-l';   // goes when the bar is too narrow (fitBar)
+    ctxNum = ctxChip.appendChild(l).appendChild(document.createTextNode(''));
     return ctxNum;
   }
   function renderContext() {
@@ -88,6 +89,7 @@
       ctxChip.hidden = true; ctxLabel().nodeValue = ''; ctxChip.title = '';
       ctxChip.classList.remove('warn');
       ctxChip.style.removeProperty('--ctx-pct');   // and no stale arc behind the next first render
+      fitBar();
       return;
     }
     const win = ctxWindow();
@@ -98,6 +100,7 @@
     ctxChip.style.setProperty('--ctx-pct', pct);
     ctxChip.classList.toggle('warn', pct >= CTX_WARN_PCT);
     ctxChip.title = fmtTok(ctxUsed) + ' of ' + fmtTok(win) + ' context used — click to /compact';
+    fitBar();
   }
   // Go through sendTurn, exactly as typing "/compact" and pressing Enter does: a bare
   // bridge({kind:'user'}) reaches the CLI but creates no turn id, no user block and no busy

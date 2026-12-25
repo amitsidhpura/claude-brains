@@ -211,11 +211,21 @@
 #inputbar .left { flex: none; }
 #inputbar .right { min-width: 0; }
 #inputbar .right > * { flex: none; }
-#inputbar .right > .menu-anchor:first-child { flex: 0 1 auto; min-width: 0; }
+#inputbar .right > .menu-anchor:first-child { flex: 0 1 auto; min-width: 18px; }   /* never less than its icon, or it lies over the mode's */
 #modelChip { min-width: 0; max-width: 100%; }
 #modelChip svg { flex: none; }
 .chip-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #modeChip { white-space: nowrap; }
+/* Still too wide with the model's name cut to nothing (a narrow panel, the phone icon, a long mode
+   name, running tasks): Send was pushed out of the panel, and at 360px already. The labels then go
+   one step at a time (user, 2026-12-25) and no button ever does: .tight drops the mode's name,
+   .tighter the word "tasks" too, .tightest also the gauge's figure, and closes the gaps up. The
+   tooltips keep all three. .no-model hides a rest of the model's name too short to read.
+   fitBar() in js/60-composer.js measures the bar and sets them; fits down to 260px. */
+#inputbar.tight .mode-l, #inputbar.tighter .mode-l, #inputbar.tightest .mode-l,
+#inputbar.tighter .bg-l, #inputbar.tightest .bg-l, #inputbar.tightest .ctx-l,
+#inputbar.no-model .chip-l { display: none; }
+#inputbar.tightest, #inputbar.tightest .left, #inputbar.tightest .right { gap: 6px; }
 #send svg { display: block; }   /* size comes from the shared #inputbar svg rule */
 #send.stop { background: #c9403a; color: #fff; }
 #send.stop:hover { background: #d9534d; }

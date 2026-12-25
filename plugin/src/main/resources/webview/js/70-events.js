@@ -141,6 +141,7 @@
     if (!bgTasks.length) {
       chip.hidden = true;
       chip.textContent = '';               // stale "1 task" must not flash if the chip re-shows
+      fitBar();
       const m = document.getElementById('bgMenu');
       if (m) m.classList.remove('show');   // an open roster must not outlive its last task
       list.textContent = '';
@@ -148,7 +149,10 @@
       return;
     }
     chip.hidden = false;
-    chip.textContent = bgTasks.length + (bgTasks.length === 1 ? ' task' : ' tasks');
+    const word = bgTasks.length === 1 ? ' task' : ' tasks';
+    chip.innerHTML = '<span>' + bgTasks.length + '<span class="bg-l">' + word + '</span></span>';
+    chip.title = bgTasks.length + ' background' + word;   // a narrow bar shows the number alone (fitBar)
+    fitBar();
     list.textContent = '';
     bgTasks.forEach(function (t) {
       const row = document.createElement('div');

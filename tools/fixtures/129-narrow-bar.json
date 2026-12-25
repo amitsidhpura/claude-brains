@@ -1,0 +1,75 @@
+{
+ "item": "narrow panels — the bar under the message box keeps every button inside it, from 420 down to 260px",
+ "branch": "fitBar in 60-composer.js, called by syncModeUI and setModelChip (30-menus.js), renderRemote (66), renderBgTasks (70) and renderContext (80); .tight / .tighter / .tightest / .no-model in 60-composer.css",
+ "provenance": "Pure DOM geometry; background_tasks_changed has the shape of fixture 23's frame, __mode and __remote are our own Kotlin->page frames. Found 2026-12-25: fixture 115 failed in a full run while the phone icon showed (the harness hides it), and with the real gauge the bar left the panel at 360px already, Send with it. fitBar is called by the setup after each width, because an observer runs only after the script; the observer itself is checked by the last step. Negative control: the page of 4734c6b.",
+ "steps": [
+  {
+   "note": "4 modes, 0 and 2 tasks, gauge at 12% and 100%, phone icon showing, six widths",
+   "setup": "window.__f129=(function(){const bar=document.getElementById('inputbar'),chip=document.getElementById('modelChip'),snd=document.getElementById('send');const keep={w:document.body.style.width,av:remote.available,st:remote.status,used:ctxUsed,chip:chip.innerHTML,title:chip.title,mode:currentMode};const fit=typeof fitBar==='function'?fitBar:function(){};const R=function(e){return e.getBoundingClientRect()};const tasks=function(n){const t=[];for(let i=0;i<n;i++)t.push({task_id:'b'+i,task_type:'local_bash',description:'x'});window.onClaudeEvent(JSON.stringify({type:'system',subtype:'background_tasks_changed',tasks:t}));};const out=[],lap=[],hid=[];const shown=function(id){const r=R(document.getElementById(id));return r.width>=17;};onRemoteState({available:true,status:'off'});setModelChip('Default (Opus 5.6)','Default (Opus 5.6)');let n=0;[.12,1].forEach(function(p){ctxUsed=Math.round(ctxWindow()*p);renderContext();['default','acceptEdits','auto','plan'].forEach(function(m){window.onClaudeEvent(JSON.stringify({type:'__mode',mode:m}));[0,2].forEach(function(k){tasks(k);[420,360,320,300,280,260].forEach(function(w){document.body.style.width=w+'px';fit();n++;const id=[p,m,k,w].join(' ');if(R(snd).right>R(bar).right-11)out.push(id);if(R(chip.querySelector('svg')).right>R(document.getElementById('modeChip')).left)lap.push(id);if(!['attachBtn','slashBtn','rcChip','ctxChip','modeChip','send'].every(shown)||(k&&!R(document.getElementById('bgChip')).width))hid.push(id);});});});});const r={n:n,out:out,lap:lap,hid:hid};const lab=function(){const v=function(q){const e=document.querySelector(q);return !!e&&R(e).width>0};return [v('#modeChip .mode-l'),v('#bgChip .bg-l'),v('#ctxChip .ctx-l')].join()};window.onClaudeEvent(JSON.stringify({type:'__mode',mode:'acceptEdits'}));tasks(2);ctxUsed=Math.round(ctxWindow()*.12);renderContext();r.steps={};[700,360,320,260,700].forEach(function(w,i){document.body.style.width=w+'px';fit();r.steps[w+(i===4?'again':'')]=lab();});document.body.style.width='260px';fit();r.tips=[document.getElementById('modeChip').title,document.getElementById('bgChip').title,/context used/.test(document.getElementById('ctxChip').title)].join('|');r.text=document.getElementById('bgChip').textContent;document.body.style.width='360px';fit();const a=lab();tasks(0);window.onClaudeEvent(JSON.stringify({type:'__mode',mode:'plan'}));r.relax=a+' > '+lab();tasks(0);window.onClaudeEvent(JSON.stringify({type:'__mode',mode:keep.mode}));document.body.style.width=keep.w;chip.innerHTML=keep.chip;chip.title=keep.title;ctxUsed=keep.used;renderContext();onRemoteState({available:keep.av,status:keep.st});fit();return r;})();",
+   "expect": [
+    {
+     "js": "window.__f129.n",
+     "equals": 96,
+     "why": "GUARD: every case was measured"
+    },
+    {
+     "js": "JSON.stringify(window.__f129.out)",
+     "equals": "[]",
+     "why": "DISCRIMINATING: Send ends inside the bar"
+    },
+    {
+     "js": "JSON.stringify(window.__f129.lap)",
+     "equals": "[]",
+     "why": "DISCRIMINATING: the model's icon does not lie under the mode's"
+    },
+    {
+     "js": "JSON.stringify(window.__f129.hid)",
+     "equals": "[]",
+     "why": "GUARD: no button is dropped"
+    },
+    {
+     "js": "JSON.stringify(window.__f129.steps)",
+     "equals": "{\"260\":\"false,false,false\",\"320\":\"false,false,true\",\"360\":\"false,true,true\",\"700\":\"true,true,true\",\"700again\":\"true,true,true\"}",
+     "why": "DISCRIMINATING: mode name, then \"tasks\", then the figure; all back in a wide panel"
+    },
+    {
+     "js": "window.__f129.tips",
+     "equals": "Accept edits|2 background tasks|true",
+     "why": "DISCRIMINATING: the tooltips say what is not shown"
+    },
+    {
+     "js": "window.__f129.text",
+     "equals": "2 tasks",
+     "why": "GUARD: the chip's text is whole, only its look is short"
+    },
+    {
+     "js": "window.__f129.relax",
+     "equals": "false,true,true > true,false,true",
+     "why": "DISCRIMINATING: a shorter mode name and no tasks bring the name back with no change of width"
+    }
+   ]
+  },
+  {
+   "note": "the panel is dragged narrow: the observer alone does it",
+   "setup": "window.__w129=[document.body.style.width,remote.available];onRemoteState({available:true});window.onClaudeEvent(JSON.stringify({type:'system',subtype:'background_tasks_changed',tasks:[{task_id:'a',task_type:'local_bash',description:'x'},{task_id:'b',task_type:'local_bash',description:'y'}]}));document.body.style.width='260px';",
+   "expect": [
+    {
+     "js": "new Promise(function(r){setTimeout(function(){r(/\\btight/.test(document.getElementById('inputbar').className))},200)})",
+     "equals": true,
+     "why": "DISCRIMINATING: no call from a script"
+    }
+   ]
+  },
+  {
+   "note": "put the page back",
+   "setup": "document.body.style.width=window.__w129[0];onRemoteState({available:window.__w129[1]});window.onClaudeEvent(JSON.stringify({type:'system',subtype:'background_tasks_changed',tasks:[]}));delete window.__w129;delete window.__f129;",
+   "expect": [
+    {
+     "js": "document.getElementById('bgChip').hidden",
+     "equals": true,
+     "why": "no task left"
+    }
+   ]
+  }
+ ]
+}

@@ -195,8 +195,12 @@
     // the mode NAME only: the effort level used to trail it as "(High)", but the slider moved
     // into the model menu's footer on 2026-08-26 and the level is no longer mirrored onto ANY
     // chip — it shows on the popup's own "Effort <b>" label. See setModelChip.
-    if (cur) modeChip.innerHTML = cur.querySelector('.pi-ic').innerHTML + ' ' +
-      esc(cur.querySelector('.pi-title').textContent);
+    if (cur) {
+      const name = cur.querySelector('.pi-title').textContent;
+      modeChip.innerHTML = cur.querySelector('.pi-ic').innerHTML + ' <span class="mode-l">' + esc(name) + '</span>';
+      modeChip.title = name;   // a narrow bar shows the icon alone (fitBar)
+      fitBar();
+    }
   }
   Array.prototype.forEach.call(modeItemsEl.querySelectorAll('.popup-item'), function (item) {
     item.addEventListener('click', function () {
@@ -430,6 +434,7 @@
     // The label sits in its own span so it can cut with an ellipsis instead of wrapping (backlog #31).
     modelChip.innerHTML = SVG_SPARK + '<span class="chip-l">' + esc(label) + '</span>';
     modelChip.title = title;
+    fitBar();
   }
   // Display half of a model change: selection, chip, gauge denominator, menu, footer — and NO
   // bridge. setModel adds the bridge; __model_rejected (9.11) uses this half alone to FOLLOW the

@@ -14,7 +14,7 @@
           "why": "the ring exists" },
         { "js": "document.getElementById('ctxChip').classList.contains('gauge')", "equals": true,
           "why": "the .gauge gate is on, so chat.css actually draws it" },
-        { "js": "(() => { const c = document.getElementById('ctxChip'); return c.style.getPropertyValue('--ctx-pct') + '%' === c.lastChild.nodeValue; })()",
+        { "js": "(() => { const c = document.getElementById('ctxChip'); return c.style.getPropertyValue('--ctx-pct') + '%' === c.lastChild.textContent; })()",
           "equals": true, "why": "the arc is driven by the same number the digits show" },
         { "js": "(() => { const c = document.getElementById('ctxChip'); const p = +c.style.getPropertyValue('--ctx-pct'); return c.classList.contains('warn') === (p >= 50); })()",
           "equals": true, "why": "the threshold agrees with the figure, whatever the window turned out to be" },
@@ -35,7 +35,7 @@
           "why": "still exactly one ring: not deleted by the update, not duplicated by it" },
         { "js": "document.getElementById('ctxChip').title.indexOf('144k of') === 0", "equals": true,
           "why": "the new usage landed" },
-        { "js": "(() => { const c = document.getElementById('ctxChip'); return c.style.getPropertyValue('--ctx-pct') + '%' === c.lastChild.nodeValue; })()",
+        { "js": "(() => { const c = document.getElementById('ctxChip'); return c.style.getPropertyValue('--ctx-pct') + '%' === c.lastChild.textContent; })()",
           "equals": true, "why": "arc still equals digits after a re-render" },
         { "js": "(() => { const c = document.getElementById('ctxChip'); const p = +c.style.getPropertyValue('--ctx-pct'); return c.classList.contains('warn') === (p >= 50); })()",
           "equals": true, "why": "and the threshold still agrees — the ring turns with the text, both being currentColor" }
@@ -60,7 +60,7 @@
         { "js": "document.getElementById('ctxChip').hidden", "equals": true, "why": "hidden with no usage" },
         { "js": "document.getElementById('ctxChip').style.getPropertyValue('--ctx-pct')", "equals": "",
           "why": "the arc is cleared too — otherwise the next first render flashes the previous session's fill" },
-        { "js": "document.getElementById('ctxChip').lastChild.nodeValue", "equals": "",
+        { "js": "document.getElementById('ctxChip').lastChild.textContent", "equals": "",
           "why": "and the digits are blanked without taking the ring with them" },
         { "js": "document.querySelectorAll('#ctxChip .ctx-ring').length", "equals": 1,
           "why": "the ring is still there, ready for the next session" }

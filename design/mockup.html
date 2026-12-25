@@ -1253,6 +1253,8 @@ Run `composer test` to see the output.</span></div><span class="io-note">↳ pyt
         <span class="att click"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>.gitignore<span class="meta">312 B</span><button class="rm" title="Remove" onclick="rmAtt(this, event)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>
       </div>
       <textarea id="input" rows="1" placeholder="Ask Claude…  (Ctrl+Enter to send, Enter for newline)"></textarea>
+      <!-- In a panel too narrow for the bar: .tight (the mode's icon alone), .tighter ("2" for "2 tasks" too),
+           .tightest (the gauge's ring alone too, smaller gaps); .no-model hides a sliver of the model's name. -->
       <div id="inputbar">
         <div class="left">
           <button class="icon-btn" title="Attach" onclick="tg('attachMenu', event)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></button>
@@ -1272,11 +1274,11 @@ Run `composer test` to see the output.</span></div><span class="io-note">↳ pyt
                share is --ctx-pct, set alongside the text so the two cannot disagree, and it is
                drawn in currentColor so it crosses the warn threshold with the number.
                devbar "ctx" cycles the states. -->
-          <button id="ctxChip" class="chip-btn ctx gauge" style="--ctx-pct:24"><svg class="ctx-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="track" cx="12" cy="12" r="9" pathLength="100"/><circle class="fill" cx="12" cy="12" r="9" pathLength="100"/></svg>24%</button>
+          <button id="ctxChip" class="chip-btn ctx gauge" style="--ctx-pct:24"><svg class="ctx-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="track" cx="12" cy="12" r="9" pathLength="100"/><circle class="fill" cx="12" cy="12" r="9" pathLength="100"/></svg><span class="ctx-l">24%</span></button>
           <!-- background-task roster: a LEVEL signal (what is running NOW), so a chip rather than
                timeline lines. Hidden whenever the set is empty; each row kills its task from a hover-✕ (11.3). -->
           <span class="menu-anchor">
-            <button id="bgChip" class="chip-btn bg" title="Background tasks">2 tasks</button>
+            <button id="bgChip" class="chip-btn bg" title="2 background tasks"><span>2<span class="bg-l"> tasks</span></span></button>
             <div id="bgMenu" class="popup nosel">
               <div class="popup-h"><span>Background tasks</span></div>
               <div id="bgList">
@@ -1321,7 +1323,7 @@ transforming (412) src/components/App.tsx</pre><div class="bg-out-meta">Showing 
           </div>
           </span>
           <span class="menu-anchor">
-          <button class="chip-btn" id="modeChip" onclick="tg('modeMenu', event)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Auto mode</button>
+          <button class="chip-btn" id="modeChip" title="Auto mode" onclick="tg('modeMenu', event)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> <span class="mode-l">Auto mode</span></button>
           <div id="modeMenu" class="popup">
             <div class="popup-h"><span>Modes</span></div>
             <div class="popup-item" data-v="dontAsk" hidden><span class="pi-ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span><div class="pi-body"><div class="pi-title">Don't ask</div><div class="pi-desc">Claude will deny actions that need approval instead of asking</div></div><span class="pi-check"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div>
@@ -1628,8 +1630,20 @@ transforming (412) src/components/App.tsx</pre><div class="bg-out-meta">Showing 
     var item = document.querySelector('#modeMenu .popup-item.on') || document.querySelector('#modeMenu .popup-item');
     if (!item) return;
     document.getElementById('modeChip').innerHTML =
-      item.querySelector('.pi-ic').innerHTML + ' ' + item.querySelector('.pi-title').textContent;
+      item.querySelector('.pi-ic').innerHTML + ' <span class="mode-l">' + item.querySelector('.pi-title').textContent + '</span>';
+    document.getElementById('modeChip').title = item.querySelector('.pi-title').textContent;
+    fitBar();
   }
+  // Mirrors fitBar in js/60-composer.js, so the 300 preset shows the shortened bar.
+  function fitBar() {
+    var bar = document.getElementById('inputbar'), snd = document.getElementById('send'), name = document.querySelector('#modelChip .chip-l');
+    var steps = ['tight', 'tighter', 'tightest'];
+    bar.classList.remove('tight', 'tighter', 'tightest', 'no-model');
+    var fits = function () { return snd.getBoundingClientRect().right <= bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + .5; };
+    for (var i = 0; i < steps.length && !fits(); i++) { if (i) bar.classList.remove(steps[i - 1]); bar.classList.add(steps[i]); }
+    if (name && name.scrollWidth > name.clientWidth && name.clientWidth < 20) bar.classList.add('no-model');
+  }
+  new ResizeObserver(fitBar).observe(document.getElementById('inputbar'));
   function setEffort(i) {
     efDots.forEach(function (d, n) { d.classList.toggle('on', n <= i); d.classList.toggle('cur', n === i); });
     efName.textContent = efDots[i].dataset.l;

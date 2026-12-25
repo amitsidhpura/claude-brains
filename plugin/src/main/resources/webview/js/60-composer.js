@@ -613,6 +613,30 @@
   }
   new ResizeObserver(function () { padLog(); }).observe(composerEl);
   new ResizeObserver(syncGutter).observe(log);
+  /**
+   * The bar under the message box in a panel too narrow for its labels: take the first step at which
+   * Send ends inside it (the steps and what each drops: css/60-composer.css). Measured, not a width
+   * query: how much stands in the bar depends on the mode, the tasks, the gauge and the phone icon.
+   * Every writer of one of those calls this, since a hidden label changes no size an observer sees.
+   * Elements are looked up here because the menus' script runs its first sync before this file.
+   */
+  function fitBar() {
+    const bar = document.getElementById('inputbar'), snd = document.getElementById('send'),
+          name = document.querySelector('#modelChip .chip-l');
+    if (!bar || !snd) return;
+    const steps = ['tight', 'tighter', 'tightest'];
+    bar.classList.remove('tight', 'tighter', 'tightest', 'no-model');
+    const fits = function () {
+      return snd.getBoundingClientRect().right <= bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + .5;
+    };
+    for (let i = 0; i < steps.length && !fits(); i++) {
+      if (i) bar.classList.remove(steps[i - 1]);
+      bar.classList.add(steps[i]);
+    }
+    // under about 20px there is room for a letter at most, and often only for a sliver of one
+    if (name && name.scrollWidth > name.clientWidth && name.clientWidth < 20) bar.classList.add('no-model');
+  }
+  new ResizeObserver(fitBar).observe(document.getElementById('inputbar'));
   syncGutter();
   // keep the top fade pinned just under the header (header height can change with the title/actions)
   function syncHeadFade() {
