@@ -331,7 +331,8 @@
     // working line (static — a live one is owned by the watchdog)
     const gen = el('generating', '');
     gen.innerHTML = '<span class="spin">✳</span><span class="verb">Simmering…</span>' +
-      '<span class="meta">(<span>6s</span> · ' + SVG_DOWN + '<span>88</span> tokens)</span>';
+      '<span class="meta">(<span>6s</span> · ' + SVG_DOWN + '<span>88</span> tokens)</span>' +
+      '<span class="note">Checking the sandbox logs before the restart</span>';
 
     // completion summary
     const dn = el('done', '');

@@ -73,13 +73,18 @@
 .think-live .th { color: var(--muted); font-size: var(--fs-base); }
 .think-live .shimmer, .side-a.pending .shimmer { background: linear-gradient(90deg, #797d84 35%, #eceff4 50%, #797d84 65%); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer var(--pulse-period) linear infinite; }
-.generating { position: relative; display: flex; align-items: baseline; gap: 8px; padding-left: 22px; color: var(--fg); font-size: var(--fs-base); }
+.generating { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 22px; color: var(--fg); font-size: var(--fs-base); }
 .generating .spin { position: absolute; left: 0; top: 0; width: 14px; text-align: center; color: var(--accent);
   font-size: 14px; line-height: 20px; }
 .generating .verb { background: linear-gradient(90deg, #c2603d 35%, #f2b492 50%, #c2603d 65%); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer var(--pulse-period) linear infinite; }
 .generating .meta { color: var(--muted); }
 .generating .meta svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 1px; }
+/* The CLI's own sentence about what it is doing (system/task_summary), on a line of its own under the
+   verb: never in the verb's place, and one line high, so the log does not jump with its length. */
+.generating .note { flex: 0 0 100%; min-width: 0; color: var(--muted); font-size: var(--fs-sm);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.generating .note[hidden] { display: none; }
 
 /* completion summary: ✻ Baked for 1m 53s · ↓ 88 tokens */
 .done { position: relative; padding-left: 22px; font-size: var(--fs-base); color: var(--muted); }

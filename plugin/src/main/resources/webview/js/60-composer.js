@@ -400,7 +400,7 @@
     if (b) setSuggestion('');   // 1.32: a suggestion belongs to the turn it followed
     if (b) showWorking();
     else {
-      hideWorking(); workStart = 0; awaitingUser = false;
+      hideWorking(); workStart = 0; workNote = null; awaitingUser = false;
       defaultLearnHeld = false;   // #57: the turn a model pick interrupted is over
       // Nothing is in flight once the turn is over. An interrupt, an API error or a process exit
       // ends a turn with a tool_use that never gets a tool_result at all, and that line would go on

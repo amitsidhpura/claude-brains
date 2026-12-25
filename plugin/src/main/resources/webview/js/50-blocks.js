@@ -338,7 +338,8 @@
    *   extraction, not a manual Write (a "save this to memory" prompt produced none);
    *   code_change_published {provider, url, repo} — gated on the CLI's forge-URL allowlist, so a
    *   local bare remote printing a PR URL never qualifies; task_summary {detail|null} — the
-   *   debounced classifier's live phrase, unseen in nine probe turns.
+   *   debounced classifier's live phrase, unseen in nine probe turns; seen in the user's panel on
+   *   2.1.358 (2026-12-25), a whole sentence.
    * REPL-ONLY (their only call sites are TUI transcript reducers; probed 2026-09-05: an interrupt
    * over a live background agent, a set_permission_mode over a parked ask and a /loop tick emitted
    * none): agents_killed, permission_retry, scheduled_task_fire, away_summary, turn_duration,
@@ -448,8 +449,7 @@
         return;
       }
       case 'task_summary':
-        // The CLI's own "what it is doing" phrase pins the working verb; null is the idle clear.
-        setWorkVerb(typeof ev.detail === 'string' ? ev.detail : null);
+        setWorkNote(ev.detail);   // a line under the working verb, never the verb itself
         return;
       case 'turn_duration':
         return;   // the ✻ summary already carries the turn's timing; nothing to add

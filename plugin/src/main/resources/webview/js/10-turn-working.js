@@ -41,10 +41,11 @@
     if (workingEl) return;
     workingEl = el('generating', '');
     if (!workStart) workStart = Date.now(); // cumulative across gaps within a turn
-    workingEl.innerHTML = '<span class="spin">✳</span><span class="verb"></span><span class="meta"></span>';
+    workingEl.innerHTML = '<span class="spin">✳</span><span class="verb"></span><span class="meta"></span><span class="note" hidden></span>';
     const spin = workingEl.querySelector('.spin'), verb = workingEl.querySelector('.verb');
     workMeta = workingEl.querySelector('.meta'); workMetaHtml = '';
     updateWorkTokens();                     // composes the meta; empty until there is something to say
+    paintWorkNote();                        // the line comes back after a thinking block or a card
     let fi = 0, vi = Math.floor(Math.random() * VERBS.length);
     verb.textContent = verbHold || (VERBS[vi] + '…');
     workTimers.push(setInterval(function () { fi = (fi + 1) % FRAMES.length; spin.textContent = FRAMES[fi]; }, 175));
@@ -66,6 +67,25 @@
       const v = workingEl.querySelector('.verb');
       if (v) v.textContent = verbHold;
     }
+  }
+  /**
+   * The CLI's own sentence about what it is doing (`system/task_summary {detail}`; null is its idle
+   * clear), on a muted line under the verb. It used to pin the verb itself, and a whole sentence in
+   * the verb's place read as a fault (user, 2026-12-25; VS Code 2.1.358 shows it nowhere). Kept apart
+   * from the element, because hideWorking() removes that for every thinking block and card, and
+   * dropped with the turn in setBusy(false); one that arrives with no turn running is not kept, or it
+   * would open the next turn.
+   */
+  let workNote = null;
+  function setWorkNote(text) {
+    workNote = (busy && typeof text === 'string' && text.trim()) || null;
+    paintWorkNote();
+  }
+  function paintWorkNote() {
+    const n = workingEl && workingEl.querySelector('.note');
+    if (!n) return;
+    n.textContent = workNote || ''; n.title = workNote || ''; n.hidden = !workNote;
+    maybeScroll();   // the line grew or shrank at the very bottom
   }
   /**
    * Compose "(3s · ↓ 60 tokens)" from whichever parts are non-zero. Rebuilt rather than toggled so

@@ -1,7 +1,7 @@
 {
  "item": "banner-class system frames (1.26): the CLI's one-line notices draw as muted status lines instead of being dropped",
- "branch": "bannerLine(ev) in 50-blocks.js, dispatched from 70-events.js for notification / vcs_state_changed / code_change_published / memory_saved / memory_recall / permission_retry / scheduled_task_fire / away_summary / agents_killed / stop_hook_summary; task_summary pins the working verb; turn_duration is deliberately silent; each kind wears its glyph in the gutter (branch / link / bookmark / open dot, alert for warnings — option C picked by the user 2026-09-05 from a three-way render in the real panel); the first frame of each subtype is kept in window.__bannerSeen",
- "provenance": "Steps 1-3 carry VERBATIM frames MEASURED 2026-09-05 over stdio on 2.1.261 with the panel's own flags (scratchpad probe_banners.py): a `git commit` through Bash emitted vcs_state_changed{kind:'commit', branch:'master', cwd}; a `git push` to a bare remote emitted vcs_state_changed{kind:'push', branch:'master', cwd}; a Stop hook exiting 2 emitted notification{key:'stop-hook-error', text:'Stop hook error occurred · ctrl+o to see', priority:'immediate'} — and NO stop_hook_summary (the internal message has no stream-json translator arm). Steps 4-9 are SCHEMA-SHAPED (read from the 2.1.261 binary's zod definitions) and INFERRED: memory_saved / memory_recall / code_change_published / task_summary are engine-emitted through the same push as vcs_state_changed but need automemory extraction, a recognised forge remote (o5e allowlist) or the debounced classifier, none forceable here; agents_killed / permission_retry / scheduled_task_fire / away_summary / turn_duration are REPL-only (their only call sites are TUI transcript reducers; an interrupt with a live background agent, a mode switch over a parked ask and a /loop tick each produced none). NEGATIVE CONTROL: run against the sandbox still serving the pre-change build before the renderer landed — RUN 2026-09-05 (sandbox launched before the JS edit, fixture written first): 18 FAILED / 1 passed / 0 aborts — the one pass is the absence assert (turn_duration draws nothing), vacuous on both builds, every other assert discriminates. After the edit and a sandbox restart: 19/19; full harness 733/0 (714 + 19). GLYPH CONTROL 2026-09-05: the six glyph asserts were added while the sandbox still served the glyph-less build: 5 FAILED / 20 passed / 0 aborts — the five kind-glyph asserts discriminate, the \"warning keeps the alert\" one is a GUARD that passes on both builds (a first draft compared innerHTML to the raw constant and failed everywhere: the browser re-serialises SVG, so the constant is normalised through a scratch element). After the edit and a restart: 25/25; full harness 739/0. LINK-COLOUR CONTROL 2026-09-05: the anchor-colour assert was added while the sandbox still served the build without the .status a rule: 1 FAILED / 25 passed. After the CSS edit and a restart: 26/26; full harness 740/0.",
+ "branch": "bannerLine(ev) in 50-blocks.js, dispatched from 70-events.js for notification / vcs_state_changed / code_change_published / memory_saved / memory_recall / permission_retry / scheduled_task_fire / away_summary / agents_killed / stop_hook_summary; task_summary writes the muted line under the working verb (setWorkNote in 10-turn-working.js), never the verb; turn_duration is deliberately silent; each kind wears its glyph in the gutter (branch / link / bookmark / open dot, alert for warnings — option C picked by the user 2026-09-05 from a three-way render in the real panel); the first frame of each subtype is kept in window.__bannerSeen",
+ "provenance": "Steps 1-3 carry VERBATIM frames MEASURED 2026-09-05 over stdio on 2.1.261 with the panel's own flags (scratchpad probe_banners.py): a `git commit` through Bash emitted vcs_state_changed{kind:'commit', branch:'master', cwd}; a `git push` to a bare remote emitted vcs_state_changed{kind:'push', branch:'master', cwd}; a Stop hook exiting 2 emitted notification{key:'stop-hook-error', text:'Stop hook error occurred · ctrl+o to see', priority:'immediate'} — and NO stop_hook_summary (the internal message has no stream-json translator arm). Steps 4-9 are SCHEMA-SHAPED (read from the 2.1.261 binary's zod definitions) and INFERRED: memory_saved / memory_recall / code_change_published / task_summary are engine-emitted through the same push as vcs_state_changed but need automemory extraction, a recognised forge remote (o5e allowlist) or the debounced classifier, none forceable here; agents_killed / permission_retry / scheduled_task_fire / away_summary / turn_duration are REPL-only (their only call sites are TUI transcript reducers; an interrupt with a live background agent, a mode switch over a parked ask and a /loop tick each produced none). NEGATIVE CONTROL: run against the sandbox still serving the pre-change build before the renderer landed — RUN 2026-09-05 (sandbox launched before the JS edit, fixture written first): 18 FAILED / 1 passed / 0 aborts — the one pass is the absence assert (turn_duration draws nothing), vacuous on both builds, every other assert discriminates. After the edit and a sandbox restart: 19/19; full harness 733/0 (714 + 19). GLYPH CONTROL 2026-09-05: the six glyph asserts were added while the sandbox still served the glyph-less build: 5 FAILED / 20 passed / 0 aborts — the five kind-glyph asserts discriminate, the \"warning keeps the alert\" one is a GUARD that passes on both builds (a first draft compared innerHTML to the raw constant and failed everywhere: the browser re-serialises SVG, so the constant is normalised through a scratch element). After the edit and a restart: 25/25; full harness 739/0. LINK-COLOUR CONTROL 2026-09-05: the anchor-colour assert was added while the sandbox still served the build without the .status a rule: 1 FAILED / 25 passed. After the CSS edit and a restart: 26/26; full harness 740/0. TASK_SUMMARY 2026-12-25: SEEN for real, in the user's panel on CLI 2.1.358 (a screenshot, no tape): a whole sentence, 'Note the cache blocker, then start the gentle restart of …', stood in the verb's place, so it moved to a line of its own. The frames here keep the schema's shape {detail: string|null}.",
  "steps": [
   {
    "note": "vcs commit (VERBATIM frame): one muted status line naming the branch",
@@ -316,8 +316,18 @@
    ]
   },
   {
-   "note": "task_summary pins the working verb while a turn runs and null releases it; turn_duration draws nothing",
-   "setup": "window.onClaudeEvent(JSON.stringify({type:'__clear'})); addUserMessage('hi', []); showWorking();",
+   "note": "task_summary: with none yet, the working line has no second line",
+   "setup": "window.onClaudeEvent(JSON.stringify({type:'__clear'})); addUserMessage('hi', []); setBusy(true); window.__h82 = (document.querySelector('#log .generating')||{offsetHeight:0}).offsetHeight;",
+   "expect": [
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "<hidden>",
+     "why": "an empty line is not drawn"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: the CLI's sentence stands under the verb, and turn_duration draws nothing",
    "frames": [
     {
      "type": "system",
@@ -333,9 +343,19 @@
    ],
    "expect": [
     {
-     "js": "(document.querySelector('#log .generating .verb')||{}).textContent",
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
      "equals": "Reading the config files",
-     "why": "the CLI's own phrase replaces the rotating verb"
+     "why": "the sentence is on its own line"
+    },
+    {
+     "js": "(function(t){return t.slice(-1)==='…' && VERBS.indexOf(t.slice(0,-1))>=0})((function(v){return v?v.textContent:'<none>'})(document.querySelector('#log .generating .verb')))",
+     "equals": true,
+     "why": "the verb is still one of the rotating ones"
+    },
+    {
+     "js": "(function(n,v){return !!n&&!!v&&n.getBoundingClientRect().top>=v.getBoundingClientRect().bottom-1&&Math.abs(n.getBoundingClientRect().left-v.getBoundingClientRect().left)<1})(document.querySelector('#log .generating .note'),document.querySelector('#log .generating .verb'))",
+     "equals": true,
+     "why": "below the verb, and lined up with it"
     },
     {
      "js": "document.querySelectorAll('#log .status').length",
@@ -346,6 +366,150 @@
      "js": "!!(window.__bannerSeen && window.__bannerSeen.turn_duration)",
      "equals": true,
      "why": "silent, but still recorded for the day it is measured"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: a routine status frame does not take the sentence away",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "status",
+     "status": "requesting"
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "Reading the config files",
+     "why": "requesting comes about three times a turn"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: Compacting… takes the verb and leaves the sentence",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "status",
+     "status": "compacting"
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(v){return v?v.textContent:'<none>'})(document.querySelector('#log .generating .verb'))",
+     "equals": "Compacting…",
+     "why": "a real state still outranks the verb"
+    },
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "Reading the config files",
+     "why": "the sentence stays"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: the working line goes for a thinking block or a card and comes back with the sentence",
+   "setup": "setWorkVerb(null); hideWorking(); showWorking();",
+   "expect": [
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "Reading the config files",
+     "why": "kept for the turn, not in the element"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: a new sentence replaces the old one, and a long one stays one line high",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "task_summary",
+     "detail": "Comparing them with the defaults"
+    },
+    {
+     "type": "system",
+     "subtype": "task_summary",
+     "detail": "Reading every configuration file of the project one after the other, comparing each with its documented default, and writing down the ones that differ before anything is changed in the running services"
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#log .generating .note').length",
+     "equals": 1,
+     "why": "one line, not one per sentence"
+    },
+    {
+     "js": "(function(n){return n?n.title:null})(document.querySelector('#log .generating .note'))",
+     "equals": "Reading every configuration file of the project one after the other, comparing each with its documented default, and writing down the ones that differ before anything is changed in the running services",
+     "why": "the tooltip has all of it"
+    },
+    {
+     "js": "(function(n){return n?[n.offsetHeight<24,n.offsetWidth<=n.parentNode.clientWidth].join():null})(document.querySelector('#log .generating .note'))",
+     "equals": "true,true",
+     "why": "cut with an ellipsis, never wrapped, never wider than the panel"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: null, the idle clear, takes the line away",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "task_summary",
+     "detail": null
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "<hidden>",
+     "why": "no sentence, no line"
+    },
+    {
+     "js": "(document.querySelector('#log .generating')||{}).offsetHeight === window.__h82",
+     "equals": true,
+     "why": "and the working line is as high as before"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: the sentence ends with its turn, and one that comes after it is dropped",
+   "setup": "window.onClaudeEvent(JSON.stringify({\"type\": \"system\", \"subtype\": \"task_summary\", \"detail\": \"Reading the config files\"})); setBusy(false);",
+   "frames": [
+    {
+     "type": "system",
+     "subtype": "task_summary",
+     "detail": "Comparing them with the defaults"
+    }
+   ],
+   "expect": [
+    {
+     "js": "document.querySelectorAll('#log .generating').length",
+     "equals": 0,
+     "why": "nothing works, nothing is said"
+    }
+   ]
+  },
+  {
+   "note": "task_summary: the next turn starts without it",
+   "setup": "setBusy(true);",
+   "expect": [
+    {
+     "js": "(function(n){return n?(n.hidden?'<hidden>':n.textContent):'<no line>'})(document.querySelector('#log .generating .note'))",
+     "equals": "<hidden>",
+     "why": "neither the old turn's sentence nor the late one"
+    }
+   ]
+  },
+  {
+   "note": "leave the panel idle",
+   "setup": "setBusy(false); delete window.__h82;",
+   "expect": [
+    {
+     "js": "busy",
+     "equals": false,
+     "why": "the fixture leaves no running turn behind"
     }
    ]
   }

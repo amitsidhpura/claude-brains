@@ -731,7 +731,7 @@
           }
         } else if (BANNER_SUBTYPES[ev.subtype]) {
           // Checklist 1.26: the banner family (vcs_state_changed, notification, …) — one muted
-          // status line each, or the working verb for task_summary. Measured facts in 50-blocks.js.
+          // status line each, or the line under the working verb for task_summary. Measured facts in 50-blocks.js.
           bannerLine(ev);
         }
         return;
