@@ -43,6 +43,27 @@ class RemoteControlTest {
         assertEquals("failed", rc.frame().s("status"))
     }
 
+    /** TAPED 2026-12-25 on 2.1.358 with CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1:
+     *  {"subtype":"error","error":"Remote Control initialization failed","error_code":"remote_control_flags_disabled","refusal_cause":"init_failed_generic"} */
+    @Test fun `feature flags turned off names the setting to remove`() {
+        rc.opened(rc.opening(), null, "Remote Control initialization failed", "remote_control_flags_disabled")
+        val f = rc.frame()
+        assertEquals("Claude Code's feature flags are turned off", f.s("error"))
+        assertTrue(f.s("hint").orEmpty().contains("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"))
+        open()
+        assertNull(rc.frame().s("hint"), "gone with the failure")
+    }
+
+    @Test fun `the CLI's vague text carries a code we do not know, a clear one stands alone`() {
+        rc.opened(rc.opening(), null, "Remote Control initialization failed", "remote_control_other")
+        assertEquals("Remote Control initialization failed (remote_control_other)", rc.frame().s("error"))
+        assertNull(rc.frame().s("hint"))
+        rc.opened(rc.opening(), null, "Your organization does not allow it", "remote_control_other")
+        assertEquals("Your organization does not allow it", rc.frame().s("error"))
+        rc.opened(rc.opening(), null, "Remote Control initialization failed", null)
+        assertEquals("Remote Control initialization failed", rc.frame().s("error"))
+    }
+
     @Test fun `turning off waits for the CLI, and a refusal keeps the link shown`() {
         open()
         val token = rc.closing()

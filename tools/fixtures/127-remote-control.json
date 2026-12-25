@@ -1,7 +1,7 @@
 {
  "item": "8.12 — Remote Control: the link's states, prompts, answers, Stop and settings from the phone",
  "branch": "js/66-remote.js; hooks in 60-composer (beginTurn), 65-slash, 70-events, 80-gauge (onResult), 85-cards, 50-blocks (tsLine)",
- "provenance": "CLI frames (user with isReplay+origin as string and array, the panel's own echo, status permissionMode, session_metadata, the aborted result) are TAPED on 2.1.358, 2026-12-24, with a phone and claude.ai attached (_local/probe-remote-control/tape-2.jsonl), effort_level on 2026-12-25; ids replaced. `__remote`, `permission_request` and `__perm_cancelled` are OUR OWN Kotlin->page frames. 'failed' is inferred: no lost link was ever seen on the wire. Negative control: the page of 6525364.",
+ "provenance": "CLI frames (user with isReplay+origin as string and array, the panel's own echo, status permissionMode, session_metadata, the aborted result) are TAPED on 2.1.358, 2026-12-24, with a phone and claude.ai attached (_local/probe-remote-control/tape-2.jsonl), effort_level on 2026-12-25; ids replaced. `__remote`, `permission_request` and `__perm_cancelled` are OUR OWN Kotlin->page frames. 'failed' is inferred: no lost link was ever seen on the wire. Negative control: the page of 6525364. The feature-flags failure (2026-12-25): our own Kotlin->page frame, built from a refusal TAPED on 2.1.358 (RemoteControlTest has it); its negative control is the page of 7b228b1.",
  "steps": [
   {
    "note": "the CLI does not offer it: the command stays hidden and is refused",
@@ -474,6 +474,48 @@
      "js": "[].slice.call(document.querySelectorAll('#log .status')).map(function(x){return x.textContent}).join('|')",
      "contains": "Remote Control failed: the connection was lost",
      "why": "DISCRIMINATING: the reason"
+    }
+   ]
+  },
+  {
+   "note": "refused because the feature flags are off: the line says what to do, the menu stays short",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "failed",
+     "error": "Claude Code's feature flags are turned off",
+     "hint": "This is usually CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in ~/.claude/settings.json or your environment. Remove it, then start a new conversation.",
+     "say": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(l){return l.length?l[l.length-1].textContent:null})(document.querySelectorAll('#log .status'))",
+     "equals": "Remote Control failed: Claude Code's feature flags are turned off. This is usually CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in ~/.claude/settings.json or your environment. Remove it, then start a new conversation.",
+     "why": "DISCRIMINATING: the reason and the way out"
+    },
+    {
+     "js": "(document.getElementById('rcTitle')||{}).textContent",
+     "equals": "Remote Control failed: Claude Code's feature flags are turned off",
+     "why": "the menu has the reason alone"
+    }
+   ]
+  },
+  {
+   "note": "a later failure without a hint does not keep the old one",
+   "frames": [
+    {
+     "type": "__remote",
+     "status": "failed",
+     "error": "the connection was lost",
+     "say": true
+    }
+   ],
+   "expect": [
+    {
+     "js": "(function(l){return l.length?l[l.length-1].textContent:null})(document.querySelectorAll('#log .status'))",
+     "equals": "Remote Control failed: the connection was lost",
+     "why": "a GUARD, true on both builds"
     }
    ]
   },

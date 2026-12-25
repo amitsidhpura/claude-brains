@@ -26,6 +26,8 @@ class RemoteControl(private val push: (JsonObject) -> Unit) {
     private var status = Status.OFF
     private var url: String? = null
     private var error: String? = null
+    /** What the user can do about [error], when we know; the log line says it, the menu does not. */
+    private var hint: String? = null
     private var epoch: Int? = null
     /** Which request the state waits for: an answer to an older one is ignored. */
     private var gen = 0
@@ -36,15 +38,31 @@ class RemoteControl(private val push: (JsonObject) -> Unit) {
         return ++gen
     }
 
-    /** The CLI's answer to `enabled:true`. */
-    @Synchronized fun opened(token: Int, response: JsonObject?, err: String?) {
+    /** The CLI's answer to `enabled:true`; [code] is a refusal's `error_code`. */
+    @Synchronized fun opened(token: Int, response: JsonObject?, err: String?, code: String? = null) {
         if (token != gen) return
         val link = response?.text("session_url")
         when {
-            err != null -> set(Status.FAILED, error = err, say = true)
+            err != null -> refused(err, code)
             link == null -> set(Status.FAILED, error = "Claude Code returned no link to the session", say = true)
             else -> { epoch = response.int("bridge_epoch"); set(Status.ON, url = link, say = true) }
         }
+    }
+
+    /**
+     * The CLI says the same vague sentence for many causes and names the cause only in `error_code`.
+     * MEASURED 2026-12-25 on 2.1.358: with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` it cannot load
+     * the feature flags Remote Control needs, and refuses with `remote_control_flags_disabled` although
+     * `initialize` still says `remote_control_available:true`. "Usually", because other settings may
+     * turn the flags off too. A code we do not know is shown beside the sentence.
+     */
+    private fun refused(err: String, code: String?) = when {
+        code == "remote_control_flags_disabled" -> set(Status.FAILED, say = true,
+            error = "Claude Code's feature flags are turned off",
+            hint = "This is usually CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in ~/.claude/settings.json or your environment. " +
+                "Remove it, then start a new conversation.")
+        err == VAGUE && code != null -> set(Status.FAILED, error = "$err ($code)", say = true)
+        else -> set(Status.FAILED, error = err, say = true)
     }
 
     /** The user asked to end the link (or to dismiss a failure); the token goes back into [closed]. */
@@ -76,21 +94,24 @@ class RemoteControl(private val push: (JsonObject) -> Unit) {
         if (status != Status.OFF) set(Status.OFF)
     }
 
-    /** `__remote {status, url?, error?, say?}`; `say` asks the page for a line in the log. */
+    /** `__remote {status, url?, error?, hint?, say?}`; `say` asks the page for a line in the log. */
     @Synchronized fun frame(say: Boolean = false): JsonObject = buildJsonObject {
         put("type", "__remote")
         put("status", status.name.lowercase())
         url?.let { put("url", it) }
         error?.let { put("error", it) }
+        hint?.let { put("hint", it) }
         if (say) put("say", true)
     }
 
-    private fun set(s: Status, url: String? = null, error: String? = null, say: Boolean = false) {
-        status = s; this.url = url; this.error = error
+    private fun set(s: Status, url: String? = null, error: String? = null, hint: String? = null, say: Boolean = false) {
+        status = s; this.url = url; this.error = error; this.hint = hint
         if (s != Status.ON) epoch = null
         push(frame(say))
     }
 
     private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() }
     private fun JsonObject.int(key: String) = (this[key] as? JsonPrimitive)?.intOrNull
+
+    private companion object { const val VAGUE = "Remote Control initialization failed" }
 }

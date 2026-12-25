@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -338,15 +339,15 @@ class ClaudeCli(
      * side question is the first request whose SUCCESS carries the payload the user is waiting
      * for, so its callback is registered before the line is written and consumed exactly once.
      */
-    private val pending = java.util.concurrent.ConcurrentHashMap<String, (response: JsonObject?, error: String?) -> Unit>()
+    private val pending = java.util.concurrent.ConcurrentHashMap<String, (response: JsonObject?, error: String?, code: String?) -> Unit>()
 
     private fun handleControlResponse(obj: JsonObject) {
         val resp = obj["response"]?.jsonObject ?: return
         val reqId = resp["request_id"]?.jsonPrimitive?.content
         reqId?.let { pending.remove(it) }?.let { cb ->
             if (resp["subtype"]?.jsonPrimitive?.content == "error")
-                cb(null, resp["error"]?.jsonPrimitive?.content ?: "control request failed")
-            else cb(resp["response"]?.jsonObject ?: JsonObject(emptyMap()), null)
+                cb(null, resp["error"]?.jsonPrimitive?.content ?: "control request failed", resp["error_code"]?.jsonPrimitive?.contentOrNull)
+            else cb(resp["response"]?.jsonObject ?: JsonObject(emptyMap()), null, null)
             return
         }
         // A refused host request (e.g. set_permission_mode the CLI won't honour) must reach the
@@ -604,15 +605,19 @@ class ClaudeCli(
         }, onAnswer)
 
     /** Host-initiated: open or close Remote Control (8.12); [RemoteControl] holds the shapes.
-     *  [name] is what the session is called in the user's claude.ai list; null lets the CLI pick. */
-    fun remoteControl(enabled: Boolean, name: String?, onAnswer: (response: JsonObject?, error: String?) -> Unit) =
-        sendControlRequest(buildJsonObject {
+     *  [name] is what the session is called in the user's claude.ai list; null lets the CLI pick.
+     *  A refusal's `code` is the CLI's `error_code`: its text alone is one vague sentence for many causes. */
+    fun remoteControl(enabled: Boolean, name: String?, onAnswer: (response: JsonObject?, error: String?, code: String?) -> Unit) =
+        sendCodedRequest(buildJsonObject {
             put("subtype", "remote_control")
             put("enabled", enabled)
             if (enabled && !name.isNullOrBlank()) put("name", name)
         }, onAnswer)
 
-    private fun sendControlRequest(request: JsonObject, onResponse: ((JsonObject?, String?) -> Unit)? = null) {
+    private fun sendControlRequest(request: JsonObject, onResponse: ((JsonObject?, String?) -> Unit)? = null) =
+        sendCodedRequest(request, onResponse?.let { cb -> { r, err, _ -> cb(r, err) } })
+
+    private fun sendCodedRequest(request: JsonObject, onResponse: ((JsonObject?, String?, String?) -> Unit)?) {
         val id = java.util.UUID.randomUUID().toString()
         onResponse?.let { pending[id] = it }
         val line = json.encodeToString(JsonObject.serializer(), buildJsonObject {
@@ -683,7 +688,7 @@ class ClaudeCli(
         stopped = true
         // A question still in flight will never be answered by this process; say so rather than
         // leave the panel's row pending forever.
-        pending.keys.toList().forEach { id -> pending.remove(id)?.invoke(null, "claude stopped before answering") }
+        pending.keys.toList().forEach { id -> pending.remove(id)?.invoke(null, "claude stopped before answering", null) }
         runCatching { stdin?.close() }
         process?.destroy()
         // Carries the bridge auth token; don't leave it in the temp dir.

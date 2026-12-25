@@ -657,11 +657,11 @@ class ClaudeSessionService(private val project: Project) : Disposable {
         if (on) {
             val token = remote.opening()
             if (c == null) return remote.opened(token, null, "claude is not running")
-            c.remoteControl(true, currentTitle()) { r, err -> remote.opened(token, r, err) }
+            c.remoteControl(true, currentTitle()) { r, err, code -> remote.opened(token, r, err, code) }
         } else {
             val token = remote.closing()
             if (c == null) return remote.closed(token, null)
-            c.remoteControl(false, null) { _, err -> remote.closed(token, err) }
+            c.remoteControl(false, null) { _, err, _ -> remote.closed(token, err) }
         }
     }
 

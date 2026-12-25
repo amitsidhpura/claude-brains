@@ -1,6 +1,6 @@
   /* ---------- 8.12 Remote Control ----------
      The conversation goes on from the phone or claude.ai: the CLI holds the link, Kotlin owns its
-     state (RemoteControl.kt) and pushes `__remote {status, url?, error?, say?}` and, with each
+     state (RemoteControl.kt) and pushes `__remote {status, url?, error?, hint?, say?}` and, with each
      initialize, `__remote {available}`. Turned on only by the user, never by itself and never
      saved: /remote-control (alias /rc), or a click on the phone icon in the message box's bar
      (user's picks: icon only, no label, 2026-12-24; always there and orange when on, 2026-12-25).
@@ -25,7 +25,7 @@
     if (!ev.say) return;
     if (ev.status === 'on') statusLine('Remote Control is on. Continue here, on your phone or at claude.ai/code.', SVG_PHONE);
     else if (ev.status === 'off') statusLine('Remote Control is off', SVG_PHONE);
-    else if (ev.status === 'failed') statusLine('Remote Control failed: ' + (remote.error || 'unknown reason'), SVG_PHONE, 'status err');
+    else if (ev.status === 'failed') statusLine('Remote Control failed: ' + (remote.error || 'unknown reason') + (ev.hint ? '. ' + ev.hint : ''), SVG_PHONE, 'status err');
   }
   function renderRemote() {
     const s = remote.status;
