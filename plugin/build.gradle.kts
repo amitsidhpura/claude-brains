@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.23.1"
+version = "0.23.2"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,15 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.23.2</b>
+            <ul>
+              <li>While Claude works, its progress sentence stands on a line of its own — it used to
+                  take the place of the "Pondering…" verb</li>
+              <li>In a narrow panel, the send button and all others stay visible down to 260 pixels:
+                  the labels beside them shorten instead</li>
+              <li>When Claude Code refuses Remote Control because its feature flags are turned off,
+                  the panel says which setting to look at — it used to say only that it failed</li>
+            </ul>
             <b>0.23.1</b>
             <ul>
               <li>In a narrow panel, the menus of the message box stay inside the panel — the list
@@ -118,15 +127,6 @@ val changeNotesHtml = """
                   you resume the conversation</li>
               <li>Permission and question cards can be answered on either side, and the panel follows
                   Stop and a change of mode, model or effort made there</li>
-            </ul>
-            <b>0.22.1</b>
-            <ul>
-              <li>Auto-scroll: a small scroll up now holds while a reply is streaming, and the
-                  scroll-to-bottom button glides down instead of jumping</li>
-              <li>The @ menu highlights one file only, and Enter inserts that one — with the mouse
-                  over the list, Enter could insert another file</li>
-              <li>A dropped file over 25 MB now gives a notice — it used to be skipped silently</li>
-              <li>The fast mode tooltip no longer says "Opus only"</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
