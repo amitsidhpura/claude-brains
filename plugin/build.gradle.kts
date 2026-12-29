@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.amitsidhpura"
-version = "0.23.2"
+version = "0.23.3"
 
 repositories {
     mavenCentral()
@@ -104,6 +104,11 @@ val skipVerifierIdes = providers.gradleProperty("skipVerifierIdes").isPresent
  * oldest.
  */
 val changeNotesHtml = """
+            <b>0.23.3</b>
+            <ul>
+              <li>Trusting a folder works in a new conversation too — before the first message it used
+                  to end in "claude process exited (1)", and the trust was not saved</li>
+            </ul>
             <b>0.23.2</b>
             <ul>
               <li>While Claude works, its progress sentence stands on a line of its own — it used to
@@ -118,15 +123,6 @@ val changeNotesHtml = """
               <li>In a narrow panel, the menus of the message box stay inside the panel — the list
                   of background tasks used to run off the right edge</li>
               <li>The background task count no longer touches the model icon in a narrow panel</li>
-            </ul>
-            <b>0.23.0</b>
-            <ul>
-              <li>Remote Control: carry a panel conversation on from your phone or claude.ai — click
-                  the phone icon in the message box, or type /remote-control</li>
-              <li>Prompts sent from there appear in the panel marked "from Remote Control", also when
-                  you resume the conversation</li>
-              <li>Permission and question cards can be answered on either side, and the panel follows
-                  Stop and a change of mode, model or effort made there</li>
             </ul>
             <p>Earlier versions: <a href="https://github.com/amitsidhpura/claude-brains/releases">github.com/amitsidhpura/claude-brains/releases</a></p>
         """.trimIndent()
