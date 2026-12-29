@@ -324,6 +324,10 @@ object SessionStore {
     fun exists(cwd: String, id: String): Boolean =
         File(projectDir(cwd), "$id.jsonl").let { it.isFile && it.length() > 0 }
 
+    /** What a restart of the live session [id] may hand to `--resume`: [id] once it has records,
+     *  else null, a fresh start — nothing was said yet, so nothing is lost. */
+    fun resumable(cwd: String, id: String?): String? = id?.takeIf { exists(cwd, it) }
+
     /**
      * Title of one session by id, or null if its transcript isn't on disk yet — a brand-new
      * session has no file until the CLI writes its first record. Rides the same (mtime,size)

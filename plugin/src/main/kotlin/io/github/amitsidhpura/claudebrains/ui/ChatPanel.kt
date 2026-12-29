@@ -486,7 +486,7 @@ class ChatPanel(private val project: Project, parent: Disposable) {
             // out-of-band edits (and a CLI that died) come back as a clean replay. An id with no
             // file yet is an untouched session: `--resume` would exit 1, so restart it clean.
             "refresh" -> {
-                val id = session.currentSessionId()?.takeIf { session.sessionExists(it) }
+                val id = session.resumableSessionId()
                 transcriptItems = emptyList(); transcriptFrom = 0
                 clearLog()
                 if (id != null) { session.stopForReplay(); pushTranscript(id); session.resumeSession(id); pushBookmarks(id) }

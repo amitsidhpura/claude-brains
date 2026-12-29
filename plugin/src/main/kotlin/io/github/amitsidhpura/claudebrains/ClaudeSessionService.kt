@@ -228,12 +228,14 @@ class ClaudeSessionService(private val project: Project) : Disposable {
 
     /**
      * 15.7 — the user said Trust on the panel's line. The answer can only ride an `initialize`,
-     * so the CLI restarts, on the same conversation when there is one. The CLI writes its own
-     * record; the panel only learns the outcome (`workspace_trust_recorded` on the init payload).
+     * so the CLI restarts, on the same conversation when there is one. Before the first message
+     * there is none ([resumableSessionId]): resuming it exited 1 and the trust was never recorded
+     * (2026-12-29). The CLI writes its own record; the panel only learns the outcome
+     * (`workspace_trust_recorded` on the init payload).
      */
     fun trustFolder() {
         attestTrustDir = trustPosture().second.absolutePath
-        startCli(resumeSessionId = cli?.sessionId)
+        startCli(resumeSessionId = resumableSessionId())
     }
 
     private fun startCli(resumeSessionId: String?) {
@@ -420,9 +422,9 @@ class ClaudeSessionService(private val project: Project) : Disposable {
     /** Title of the live conversation, or null before it has a transcript worth naming. */
     fun currentTitle(): String? = currentSessionId()?.let { sessionTitle(it) }
 
-    /** Whether a session id has records on disk — i.e. whether `--resume` on it can work. */
-    fun sessionExists(id: String): Boolean =
-        io.github.amitsidhpura.claudebrains.session.SessionStore.exists(cwd.path, id)
+    /** The live conversation's id if `--resume` on it can work, else null: start it fresh. */
+    fun resumableSessionId(): String? =
+        io.github.amitsidhpura.claudebrains.session.SessionStore.resumable(cwd.path, currentSessionId())
 
     /** Title of any conversation on disk. */
     fun sessionTitle(id: String): String? =
